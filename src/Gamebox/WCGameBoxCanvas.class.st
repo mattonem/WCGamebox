@@ -127,6 +127,12 @@ WCGameBoxCanvas >> start [
 	super start.
 ]
 
+{ #category : 'rendering' }
+WCGameBoxCanvas >> transferControlToOffscreen [
+
+	^ (self getElementById: #plot) transferControlToOffscreen
+]
+
 { #category : 'accessing' }
 WCGameBoxCanvas >> update [
 

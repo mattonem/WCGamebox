@@ -5,20 +5,27 @@ Class {
 		'sequence',
 		'inBetweenDo',
 		'index',
-		'element'
+		'element',
+		'bus'
 	],
 	#pools : [
-		'PjBrowserGlobals'
+		'WebWorkerGlobals'
 	],
 	#category : 'Gamebox',
 	#package : 'Gamebox'
 }
 
+{ #category : 'adding' }
+GBTaskSequenceManager >> addEventListener: event block: aBlock [
+	<javascript: 'globalThis.addEventListener(event, aBlock)'>
+
+]
+
 { #category : 'accessing' }
 GBTaskSequenceManager >> do [
 
 	index = 1 ifFalse: [ ^ self ].
-	element dispatchEvent: (Event new: 'progressEvent')
+	element dispatchEvent: (Event new: 'progressEvent') 
 ]
 
 { #category : 'accessing' }
@@ -31,7 +38,7 @@ GBTaskSequenceManager >> doNext [
 	(sequence at: index) value.
 	index := index + 1.
 	inBetweenDo value.
-	window
+	self
 		setTimeout: [ element dispatchEvent: (Event new: 'progressEvent') ]
 		in: 0
 ]
@@ -52,9 +59,9 @@ GBTaskSequenceManager >> inBetweenDo: anObject [
 GBTaskSequenceManager >> initialize [
 
 	super initialize.
-	index := 1.
-	element := document createElement: 'null'.
-	element addEventListener: 'progressEvent' block: [ self doNext ].
+	index := 1. 
+	
+	self addEventListener: 'progressEvent' block: [ self doNext ].
 	inBetweenDo := [  ]
 ]
 

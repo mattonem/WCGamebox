@@ -14,7 +14,7 @@ Class {
 		'shouldWait'
 	],
 	#pools : [
-		'PjDomGlobals'
+		'WebWorkerGlobals'
 	],
 	#category : 'Gamebox',
 	#package : 'Gamebox'
@@ -22,8 +22,7 @@ Class {
 
 { #category : 'as yet unclassified' }
 GBClock >> _timeNow [
-
- ^ (window performance now) 
+<javascript:'return performance.now()'>
 ]
 
 { #category : 'as yet unclassified' }
@@ -59,17 +58,17 @@ GBClock >> lastUpdate [
 GBClock >> loop [
 
 	| dt loopStartTime nextUpdateDue |
-	shouldWait ifTrue: [ ^ window setTimeout: [ self loop ] and: 10 ].
+	shouldWait ifTrue: [ ^ self setTimeout: [ self loop ] afterMilliseconds: 10 ].
 	shouldWait := true.
 	loopStartTime := self _timeNow.
-	window clearTimeout: timeoutId.
+	self clearTimeout: timeoutId.
 	lastPeriod := loopStartTime - lastUpdate.
 	started ifFalse: [ ^ self ].
 	self tick.
 	nextUpdateDue := loopStartTime + requestedPeriodMs.
 	lastUpdate := loopStartTime.
 	dt := nextUpdateDue - self _timeNow.
-	timeoutId := window setTimeout: [ self loop ] and: dt
+	timeoutId := self setTimeout: [ self loop ] afterMilliseconds: dt
 ]
 
 { #category : 'as yet unclassified' }

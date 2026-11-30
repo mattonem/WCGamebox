@@ -88,5 +88,5 @@ GBTaskSequenceManager >> syncDo [
 
 	index = 1 ifFalse: [ ^ self ].
 	sequence do: [ :e | e value ].
-	element dispatchEvent: (Event new: 'tasksFinished').
+	element dispatchEvent: taskFinished.
 ]

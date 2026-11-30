@@ -21,7 +21,16 @@ GBWWSetupCanvas >> canvas: anObject [
 ]
 
 { #category : 'accessing' }
-GBWWSetupCanvas >> transferable: anObject [
+GBWWSetupCanvas >> transferables [
 
-	canvas := anObject
+	| c |
+	c := canvas.
+	canvas := nil.
+	^ c
+]
+
+{ #category : 'accessing' }
+GBWWSetupCanvas >> transferables: anObject [
+
+	canvas := anObject first
 ]

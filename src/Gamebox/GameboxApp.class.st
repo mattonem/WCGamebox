@@ -122,21 +122,27 @@ GameboxApp >> start [
 					             transferControlToOffscreen.
 				event := GBWWSetupCanvas new yourself.
 				job := ww postMessage: event transfer: { offscreen }.
-				job callbackBlock: [ console log: 'canvas set' ] ]
+				job callbackBlock: [
+						console log: 'canvas set'.
+						ww postMessage: GBWWStart new ] ]
 		for: self.
 	(document getElementById: #start)
 		addEventListener: #click
-		block: [ clock start ].
+		block: [ ww postMessage: GBWWStart new ].
 	(document getElementById: #stop)
 		addEventListener: #click
-		block: [ clock stop ].
-	(document getElementById: #tps)
-		addEventListener: #input
-		block: [ clock requestedTps: (document getElementById: #tps) value ].
+		block: [ ww postMessage: GBWWStop new ].
+
+	(document getElementById: #tps) addEventListener: #input block: [
+			ww postMessage: (GBWWRequestTPS new
+					 requestedValue: (document getElementById: #tps) value;
+					 yourself) ].
 	(document getElementById: #timeFactor)
 		addEventListener: #input
 		block: [
-				clock timeFactor:
-					(document getElementById: #timeFactor) value asInteger / 100 ].
+				ww postMessage: (GBWWRequestTimeFactor new
+						 timeFactor:
+							 (document getElementById: #timeFactor) value asInteger / 100;
+						 yourself) ].
 	clock start
 ]

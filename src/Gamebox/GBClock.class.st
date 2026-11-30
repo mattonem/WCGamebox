@@ -39,7 +39,7 @@ GBClock >> initialize [
 	self requestedTps: 60.
 	timeFactor := 1.
 	timeNow := self _timeNow .
-	shouldWait := false
+	shouldWait := true
 	
 ]
 
@@ -58,17 +58,23 @@ GBClock >> lastUpdate [
 GBClock >> loop [
 
 	| dt loopStartTime nextUpdateDue |
-	shouldWait ifTrue: [ ^ self setTimeout: [ self loop ] afterMilliseconds: 10 ].
+	shouldWait ifTrue: [
+		^ globalThis setTimeout: [ self loop ] afterMilliseconds: 10 ].
 	shouldWait := true.
 	loopStartTime := self _timeNow.
-	self clearTimeout: timeoutId.
+	globalThis clearTimeout: timeoutId.
 	lastPeriod := loopStartTime - lastUpdate.
 	started ifFalse: [ ^ self ].
 	self tick.
-	nextUpdateDue := loopStartTime + requestedPeriodMs.
+	nextUpdateDue := lastUpdate + requestedPeriodMs.
 	lastUpdate := loopStartTime.
 	dt := nextUpdateDue - self _timeNow.
-	timeoutId := self setTimeout: [ self loop ] afterMilliseconds: dt
+	dt > 4
+		ifTrue: [
+				timeoutId := globalThis
+					             setTimeout: [ self loop ]
+					             afterMilliseconds: dt ]
+		ifFalse: [ globalThis queueMicrotask: [ self loop ] ]
 ]
 
 { #category : 'as yet unclassified' }
@@ -79,12 +85,13 @@ GBClock >> requestedTps: anInteger [
 
 { #category : 'as yet unclassified' }
 GBClock >> start [
+
 	started ifTrue: [ ^ self ].
 	shouldWait := false.
 	started := true.
 	lastUpdate := self _timeNow.
 	startedAt := lastUpdate.
-	timeNow := 0.
+	timeNow := self _timeNow.
 	self loop
 ]
 
@@ -107,7 +114,7 @@ GBClock >> stop [
 GBClock >> tick [
 
 	| dt |
-	dt := timeFactor * (self _timeNow - lastUpdate) / 16.
+	dt := timeFactor * (self _timeNow - lastUpdate).
 	parent announcer announce: (GBTick new
 			 duration: dt;
 			 clock: self;

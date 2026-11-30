@@ -137,7 +137,7 @@ WCGameBoxCanvas >> transferControlToOffscreen [
 WCGameBoxCanvas >> update [
 
 	scene announcer announce: (GBFullDrawingNow new
-			 context: self context;
+			 canvas: self context;
 			 yourself)
 ]
 

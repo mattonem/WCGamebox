@@ -17,5 +17,6 @@ GBDrawFullClearSequenceStartOffscreen >> canvas [
 { #category : 'accessing' }
 GBDrawFullClearSequenceStartOffscreen >> canvas: anObject [
 
-	canvas := anObject
+	canvas := anObject.
+	context := anObject getContext: '2d'
 ]

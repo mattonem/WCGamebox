@@ -355,6 +355,10 @@ GameboxAppWebWorker >> sceneFactory [
 		do: [ :e | drawEvent canvas: e canvas ]
 		for: self.
 
+	node announcer when: GBWWStart do: [ :e | clock start ] for: self.
+	node announcer when: GBWWStop do: [ :e | clock stop ] for: self.
+	node announcer when: GBWWRequestTPS do: [ :e | clock requestedTps: e requestedValue ] for: self.
+
 	node addElement: (reference := GBDrawingTranslation new
 			              position: 500 @ 500;
 			              yourself).
@@ -411,14 +415,17 @@ GameboxAppWebWorker >> startLoadBar [
 	sceneTitle text: 'Loading bar'.
 	reference addElement: (bar := GBLoadingBar new
 			        min: 0;
-			        max: 200;
+			        max: 2000;
 			        yourself).
-	tasks := (1 to: 200) collect: [ :e | [ 1 ] ].
+	
+
 	(reference translation: 300 @ 0) addElement: self loadbarNextScene.
-	GBTaskSequenceManager new
-		sequence: tasks;
-		inBetweenDo: [ bar progressInc ];
-		do
+	reference
+		addElement: (GBScript new
+				 on: GBUpdate;
+				 do: [ :ev |(bar progress < 2000) ifTrue: [bar progressInc] ];
+				 yourself);
+		yourself
 ]
 
 { #category : 'as yet unclassified' }

@@ -2,7 +2,8 @@ Class {
 	#name : 'GBDrawSequencer',
 	#superclass : 'GBElement',
 	#instVars : [
-		'drawingEvent'
+		'drawingEvent',
+		'lastUpdate'
 	],
 	#pools : [
 		'PjDomGlobals'
@@ -15,12 +16,17 @@ Class {
 GBDrawSequencer >> addedTo: aNode [
 
 	aNode announcer
-		when: GBDrawFullClearSequenceStartOffscreen 
+		when: GBDrawFullClearSequenceStartOffscreen
 		do: [ :evt |
-			self fullClear: evt context.
-			self draw: aNode evt: evt ]
-		for: self.
-	
+				| dt newFrameTime |
+				newFrameTime := globalThis performance now.
+				dt := newFrameTime - lastUpdate.
+				console log: dt > 3.
+				dt > 3 ifTrue: [
+						self fullClear: evt context.
+						self draw: aNode evt: evt.
+						lastUpdate := newFrameTime ] ]
+		for: self
 ]
 
 { #category : 'as yet unclassified' }
@@ -57,5 +63,6 @@ GBDrawSequencer >> fullClear: ctx [
 GBDrawSequencer >> initialize [
 
 	super initialize.
+	lastUpdate := 0.
 	drawingEvent := GBFullDrawingNow new yourself
 ]

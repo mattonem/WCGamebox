@@ -20,17 +20,18 @@ GBDebugger >> addedTo: anElement [
 	anElement announcer
 		when: GBCalculate
 		do: [
-			| dt sum |
-			dt := globalThis performance now - lastUpdate.
-			lastUpdate := globalThis performance now.
-			lastPeriods add: dt.
+				| dt sum newUpdateTime |
+				newUpdateTime := globalThis performance now.
+				dt := newUpdateTime - lastUpdate.
+				lastUpdate := newUpdateTime.
+				lastPeriods add: dt.
 
-			lastPeriods := lastPeriods last: 10.
-			sum := 0.
-			lastPeriods do: [ :i | sum := sum + i ].
+				lastPeriods := lastPeriods last: 10.
+				sum := 0.
+				lastPeriods do: [ :i | sum := sum + i ].
 
-			sum = 0 ifFalse: [
-				debugText text: 'fps: ' , (10000 / sum) asInteger ] ]
+				sum = 0 ifFalse: [
+					debugText text: 'fps: ' , (10000 / sum) asInteger ] ]
 		for: self
 ]
 

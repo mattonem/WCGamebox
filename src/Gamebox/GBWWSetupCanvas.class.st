@@ -19,3 +19,9 @@ GBWWSetupCanvas >> canvas: anObject [
 
 	canvas := anObject
 ]
+
+{ #category : 'accessing' }
+GBWWSetupCanvas >> transferable: anObject [
+
+	canvas := anObject
+]

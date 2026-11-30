@@ -117,10 +117,11 @@ GameboxApp >> start [
 	ww announcer
 		when: GBWWReady
 		do: [ :announcement |
-				| job |
-				job := ww postMessage: (GBWWSetupCanvas new canvas:
-						        (self componentNamed: #plotter)
-							        transferControlToOffscreen).
+				| job offscreen event |
+				offscreen := (self componentNamed: #plotter)
+					             transferControlToOffscreen.
+				event := GBWWSetupCanvas new yourself.
+				job := ww postMessage: event transfer: { offscreen }.
 				job callbackBlock: [ console log: 'canvas set' ] ]
 		for: self.
 	(document getElementById: #start)

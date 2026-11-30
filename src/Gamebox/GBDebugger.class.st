@@ -7,7 +7,7 @@ Class {
 		'lastUpdate'
 	],
 	#pools : [
-		'PjDomGlobals'
+		'WebWorkerGlobals'
 	],
 	#category : 'Gamebox',
 	#package : 'Gamebox'
@@ -21,8 +21,8 @@ GBDebugger >> addedTo: anElement [
 		when: GBCalculate
 		do: [
 			| dt sum |
-			dt := window performance now - lastUpdate.
-			lastUpdate := window performance now.
+			dt := globalThis performance now - lastUpdate.
+			lastUpdate := globalThis performance now.
 			lastPeriods add: dt.
 
 			lastPeriods := lastPeriods last: 10.
@@ -49,6 +49,6 @@ GBDebugger >> initialize [
 
 	super initialize.
 	self addElement: self debugFactory.
-	lastUpdate := window performance now.
+	lastUpdate := globalThis performance now.
 	lastPeriods := { 0. 0. 0. 0. 0. 0. 0. 0. 0. 0 }
 ]

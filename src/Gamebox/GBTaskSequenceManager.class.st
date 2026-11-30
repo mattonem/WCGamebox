@@ -5,7 +5,6 @@ Class {
 		'sequence',
 		'inBetweenDo',
 		'index',
-		'element',
 		'bus',
 		'progressEvent',
 		'taskFinished'
@@ -27,7 +26,7 @@ GBTaskSequenceManager >> addEventListener: event block: aBlock [
 GBTaskSequenceManager >> do [
 
 	index = 1 ifFalse: [ ^ self ].
-	element dispatchEvent: progressEvent
+	globalThis dispatchEvent: progressEvent
 ]
 
 { #category : 'accessing' }
@@ -35,13 +34,13 @@ GBTaskSequenceManager >> doNext [
 
 	index > sequence size ifTrue: [
 		index := 1.
-		element dispatchEvent: taskFinished.
+		globalThis dispatchEvent: taskFinished.
 		^ self ].
 	(sequence at: index) value.
 	index := index + 1.
 	inBetweenDo value.
 	globalThis 
-		setTimeout: [ element dispatchEvent: progressEvent ]
+		setTimeout: [ globalThis dispatchEvent: progressEvent ]
 		in: 0
 ]
 
@@ -72,7 +71,7 @@ GBTaskSequenceManager >> initialize [
 { #category : 'accessing' }
 GBTaskSequenceManager >> onFinishDo: aBlock [
 
-	element addEventListener: 'tasksFinished' block: aBlock
+	globalThis addEventListener: 'tasksFinished' block: aBlock
 ]
 
 { #category : 'accessing' }
@@ -92,5 +91,5 @@ GBTaskSequenceManager >> syncDo [
 
 	index = 1 ifFalse: [ ^ self ].
 	sequence do: [ :e | e value ].
-	element dispatchEvent: taskFinished.
+	globalThis dispatchEvent: taskFinished.
 ]

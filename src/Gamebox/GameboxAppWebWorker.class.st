@@ -241,7 +241,8 @@ GameboxAppWebWorker >> octopusNextScene [
 
 { #category : 'as yet unclassified' }
 GameboxAppWebWorker >> onMessage: aMessage [
-	node announcer announce: aMessage
+	node announcer announce: aMessage.
+	^ true
 ]
 
 { #category : 'as yet unclassified' }
@@ -335,7 +336,7 @@ GameboxAppWebWorker >> randomColor [
 { #category : 'as yet unclassified' }
 GameboxAppWebWorker >> sceneFactory [
 
-	|  orchestrator drawEvent bg |
+	| orchestrator drawEvent bg |
 	drawEvent := GBDrawFullClearSequenceStartOffscreen new yourself.
 
 	orchestrator := GBOchestrator new
@@ -349,6 +350,11 @@ GameboxAppWebWorker >> sceneFactory [
 	clock waitUntilIsFinished: orchestrator.
 
 	node := GBNode new.
+	node announcer
+		when: GBWWSetupCanvas
+		do: [ :e | drawEvent canvas: e canvas ]
+		for: self.
+
 	node addElement: (reference := GBDrawingTranslation new
 			              position: 500 @ 500;
 			              yourself).
@@ -375,9 +381,10 @@ GameboxAppWebWorker >> sceneFactory [
 
 { #category : 'as yet unclassified' }
 GameboxAppWebWorker >> start [
-	super start. 
+
+	super start.
 	self sceneFactory.
-	self postMessage: GBWWReady new. 
+	self postMessage: GBWWReady new
 ]
 
 { #category : 'as yet unclassified' }

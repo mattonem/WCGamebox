@@ -6,7 +6,9 @@ Class {
 		'inBetweenDo',
 		'index',
 		'element',
-		'bus'
+		'bus',
+		'progressEvent',
+		'taskFinished'
 	],
 	#pools : [
 		'WebWorkerGlobals'
@@ -25,7 +27,7 @@ GBTaskSequenceManager >> addEventListener: event block: aBlock [
 GBTaskSequenceManager >> do [
 
 	index = 1 ifFalse: [ ^ self ].
-	element dispatchEvent: (Event new: 'progressEvent') 
+	element dispatchEvent: progressEvent
 ]
 
 { #category : 'accessing' }
@@ -33,13 +35,13 @@ GBTaskSequenceManager >> doNext [
 
 	index > sequence size ifTrue: [
 		index := 1.
-		element dispatchEvent: (Event new: 'tasksFinished').
+		element dispatchEvent: taskFinished.
 		^ self ].
 	(sequence at: index) value.
 	index := index + 1.
 	inBetweenDo value.
-	self
-		setTimeout: [ element dispatchEvent: (Event new: 'progressEvent') ]
+	globalThis 
+		setTimeout: [ element dispatchEvent: progressEvent ]
 		in: 0
 ]
 
@@ -59,10 +61,12 @@ GBTaskSequenceManager >> inBetweenDo: anObject [
 GBTaskSequenceManager >> initialize [
 
 	super initialize.
-	index := 1. 
+	index := 1.
 	
-	self addEventListener: 'progressEvent' block: [ self doNext ].
-	inBetweenDo := [  ]
+	globalThis addEventListener: 'progressEvent' block: [ self doNext ].
+	inBetweenDo := [  ].
+	progressEvent := (Event new: 'progressEvent'). 
+	taskFinished := (Event new: 'tasksFinished').
 ]
 
 { #category : 'accessing' }

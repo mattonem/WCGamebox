@@ -5,7 +5,9 @@ Class {
 		'sequence',
 		'inBetweenDo',
 		'index',
-		'element'
+		'element',
+		'progressEvent',
+		'taskFinished'
 	],
 	#pools : [
 		'PjBrowserGlobals'
@@ -18,7 +20,7 @@ Class {
 GBTaskSequenceManager >> do [
 
 	index = 1 ifFalse: [ ^ self ].
-	element dispatchEvent: (Event new: 'progressEvent')
+	element dispatchEvent: progressEvent
 ]
 
 { #category : 'accessing' }
@@ -26,13 +28,13 @@ GBTaskSequenceManager >> doNext [
 
 	index > sequence size ifTrue: [
 		index := 1.
-		element dispatchEvent: (Event new: 'tasksFinished').
+		element dispatchEvent: taskFinished.
 		^ self ].
 	(sequence at: index) value.
 	index := index + 1.
 	inBetweenDo value.
 	window
-		setTimeout: [ element dispatchEvent: (Event new: 'progressEvent') ]
+		setTimeout: [ element dispatchEvent: progressEvent ]
 		in: 0
 ]
 
@@ -55,7 +57,9 @@ GBTaskSequenceManager >> initialize [
 	index := 1.
 	element := document createElement: 'null'.
 	element addEventListener: 'progressEvent' block: [ self doNext ].
-	inBetweenDo := [  ]
+	inBetweenDo := [  ].
+	progressEvent := (Event new: 'progressEvent').
+	taskFinished := (Event new: 'tasksFinished').
 ]
 
 { #category : 'accessing' }
@@ -81,5 +85,5 @@ GBTaskSequenceManager >> syncDo [
 
 	index = 1 ifFalse: [ ^ self ].
 	sequence do: [ :e | e value ].
-	element dispatchEvent: (Event new: 'tasksFinished').
+	element dispatchEvent: taskFinished.
 ]

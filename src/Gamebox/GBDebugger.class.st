@@ -4,7 +4,8 @@ Class {
 	#instVars : [
 		'debugText',
 		'lastPeriods',
-		'lastUpdate'
+		'lastUpdate',
+		'i'
 	],
 	#pools : [
 		'WebWorkerGlobals'
@@ -24,14 +25,13 @@ GBDebugger >> addedTo: anElement [
 				newUpdateTime := globalThis performance now.
 				dt := newUpdateTime - lastUpdate.
 				lastUpdate := newUpdateTime.
-				lastPeriods add: dt.
-
-				lastPeriods := lastPeriods last: 10.
+				lastPeriods at: (i % 10) put: dt.
+				i := i + 1.
 				sum := 0.
 				lastPeriods do: [ :i | sum := sum + i ].
 
 				sum = 0 ifFalse: [
-					debugText text: 'fps: ' , (10000 / sum) asInteger ] ]
+					debugText text: 'TPS: ' , (10000 / sum) asInteger ] ]
 		for: self
 ]
 
@@ -51,5 +51,6 @@ GBDebugger >> initialize [
 	super initialize.
 	self addElement: self debugFactory.
 	lastUpdate := globalThis performance now.
+	i := 0.
 	lastPeriods := { 0. 0. 0. 0. 0. 0. 0. 0. 0. 0 }
 ]

@@ -22,7 +22,7 @@ GBDrawSequencer >> addedTo: aNode [
 				newFrameTime := globalThis performance now.
 				dt := newFrameTime - lastUpdate.
 				console log: dt > 3.
-				dt > 3 ifTrue: [
+				dt > 4 ifTrue: [
 						self fullClear: evt context.
 						self draw: aNode evt: evt.
 						lastUpdate := newFrameTime ] ]

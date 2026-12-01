@@ -417,13 +417,15 @@ GameboxAppWebWorker >> startLoadBar [
 			        min: 0;
 			        max: 2000;
 			        yourself).
-	
+
 
 	(reference translation: 300 @ 0) addElement: self loadbarNextScene.
 	reference
 		addElement: (GBScript new
-				 on: GBUpdate;
-				 do: [ :ev |(bar progress < 2000) ifTrue: [bar progressInc] ];
+				 on: GBCalculate;
+				 do: [ :ev |
+						 bar progress < 2000 ifTrue: [
+								 bar progress: bar progress + ev duration ] ];
 				 yourself);
 		yourself
 ]

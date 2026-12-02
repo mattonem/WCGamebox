@@ -1,12 +1,31 @@
 Class {
 	#name : 'GBWWSetupCanvas',
 	#superclass : 'Announcement',
+	#traits : 'GBWWTranferableAnnouncement',
+	#classTraits : 'GBWWTranferableAnnouncement classTrait',
 	#instVars : [
-		'canvas'
+		'canvas',
+		'mouseBuffer'
+	],
+	#pools : [
+		'WebWorkerGlobals'
 	],
 	#category : 'Gamebox',
 	#package : 'Gamebox'
 }
+
+{ #category : 'accessing' }
+GBWWSetupCanvas >> buffers [
+	| m |
+	m := mouseBuffer.
+	mouseBuffer := nil.
+	^ { m }
+]
+
+{ #category : 'accessing' }
+GBWWSetupCanvas >> buffers: anArray [
+	mouseBuffer := anArray first.
+]
 
 { #category : 'accessing' }
 GBWWSetupCanvas >> canvas [
@@ -21,16 +40,29 @@ GBWWSetupCanvas >> canvas: anObject [
 ]
 
 { #category : 'accessing' }
+GBWWSetupCanvas >> mouseBuffer [
+
+	^ mouseBuffer
+]
+
+{ #category : 'accessing' }
+GBWWSetupCanvas >> mouseBuffer: anObject [
+
+	mouseBuffer := anObject
+]
+
+{ #category : 'accessing' }
 GBWWSetupCanvas >> transferables [
 
 	| c |
 	c := canvas.
 	canvas := nil.
-	^ c
+
+	^ { c }
 ]
 
 { #category : 'accessing' }
 GBWWSetupCanvas >> transferables: anObject [
 
-	canvas := anObject first
+	canvas := anObject first.
 ]

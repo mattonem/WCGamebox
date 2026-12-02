@@ -1,6 +1,8 @@
 Class {
 	#name : 'GBWWRequestTimeFactor',
 	#superclass : 'Announcement',
+	#traits : 'GBWWTranferableAnnouncement',
+	#classTraits : 'GBWWTranferableAnnouncement classTrait',
 	#instVars : [
 		'value',
 		'timeFactor'

@@ -9,6 +9,7 @@ Class {
 		'node'
 	],
 	#pools : [
+		'CanvG',
 		'WebWorkerGlobals'
 	],
 	#category : 'Gamebox',
@@ -20,6 +21,17 @@ GameboxAppWebWorker class >> appClasses [
 
 	<pharoJsSkip>
 	^ super appClasses , { WCGameBoxCanvas }
+]
+
+{ #category : 'description' }
+GameboxAppWebWorker class >> appLaunchBlock [
+
+	<pharoJsSkip>
+	| appClass |
+	appClass := self.
+	^ [
+		  globalThis importScripts: 'https://cdn.jsdelivr.net/npm/canvg@3.0.11/lib/umd.min.js'.
+		  appClass start ] asClosedBlock
 ]
 
 { #category : 'description' }
@@ -102,7 +114,7 @@ GameboxAppWebWorker class >> updateHtmlRoot: root [
 	<pharoJsSkip>
 	root language: 'en'.
 	root stylesheet url:
-		'https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css'
+		'https://cdn.jsdelivr.net/npm/canvg@4.0.3/dist/index.min.js'
 ]
 
 { #category : 'initialize-release' }
@@ -336,11 +348,12 @@ GameboxAppWebWorker >> randomColor [
 { #category : 'as yet unclassified' }
 GameboxAppWebWorker >> sceneFactory [
 
-	| orchestrator drawEvent bg |
+	| orchestrator drawEvent bg mouseBuffer mouseEvent |
 	drawEvent := GBDrawFullClearSequenceStartOffscreen new yourself.
 
 	orchestrator := GBOchestrator new
 		                sequence: {
+				                (mouseEvent := GBMouseGlobalMove new).
 				                GBCalculate new.
 				                GBUpdate new.
 				                drawEvent };
@@ -352,12 +365,32 @@ GameboxAppWebWorker >> sceneFactory [
 	node := GBNode new.
 	node announcer
 		when: GBWWSetupCanvas
-		do: [ :e | drawEvent canvas: e canvas ]
+		do: [ :e |
+				drawEvent canvas: e canvas.
+				mouseBuffer := Int32Array new: e mouseBuffer ]
+		for: self.
+	node announcer
+		when: GBMouseGlobalMove
+		do: [ :e | e position: (mouseBuffer at: 1) @ (mouseBuffer at: 2) ]
+		for: self.
+	node announcer
+		when: GBMouseGlobalMove
+		do: [ :e |
+				(mouseBuffer at: 3) = 1 ifTrue: [
+						| ne |
+						ne := GBMouseGlobalClick new position:
+							      (mouseBuffer at: 1) @ (mouseBuffer at: 2).
+						console log: 'click'.
+						node announcer announce: ne.
+						mouseBuffer at: 3 put: 0 ] ]
 		for: self.
 
 	node announcer when: GBWWStart do: [ :e | clock start ] for: self.
 	node announcer when: GBWWStop do: [ :e | clock stop ] for: self.
-	node announcer when: GBWWRequestTPS do: [ :e | clock requestedTps: e requestedValue ] for: self.
+	node announcer
+		when: GBWWRequestTPS
+		do: [ :e | clock requestedTps: e requestedValue ]
+		for: self.
 
 	node addElement: (reference := GBDrawingTranslation new
 			              position: 500 @ 500;
@@ -366,12 +399,7 @@ GameboxAppWebWorker >> sceneFactory [
 	node addElement: orchestrator.
 	node addElement: GBDrawSequencer new.
 	node addElement: (debug := GBDebugger new).
-	"node addElement: (GBCaptureMouseClick new
-			 onCanvas: (self componentNamed: #plotter);
-			 yourself).
-	node addElement: (GBCaptureMouseMove new
-			 onCanvas: (self componentNamed: #plotter);
-			 yourself)."
+
 	node addElement: (bg := self lightBlueBackground).
 	node triggerElementFirst: bg.
 	(node translation: 500 @ 100) addElement: (sceneTitle := GBText new
@@ -387,6 +415,7 @@ GameboxAppWebWorker >> sceneFactory [
 GameboxAppWebWorker >> start [
 
 	super start.
+	
 	self sceneFactory.
 	self postMessage: GBWWReady new
 ]

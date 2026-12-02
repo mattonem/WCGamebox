@@ -1,6 +1,8 @@
 Class {
 	#name : 'GBWWStart',
 	#superclass : 'Announcement',
+	#traits : 'GBWWTranferableAnnouncement',
+	#classTraits : 'GBWWTranferableAnnouncement classTrait',
 	#category : 'Gamebox',
 	#package : 'Gamebox'
 }

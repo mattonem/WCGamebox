@@ -101,7 +101,21 @@ GameboxApp class >> updateHtmlRoot: root [
 	root language: 'en'.
 	root stylesheet url:
 		'https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css'.
-	
+	root script url: GBCOIServiceWorker appJsFileName.
+]
+
+{ #category : 'description' }
+GameboxApp class >> workers [
+	^ { GBCOIServiceWorker }
+]
+
+{ #category : 'initialize-release' }
+GameboxApp >> addShapeTo: aScene [
+
+	| el |
+	aScene addElement: (el := self polygonFactory position:
+			       (0 to: 1000) atRandom @ (0 to: 1000) atRandom).
+	aScene triggerElementLast: debug
 ]
 
 { #category : 'description' }

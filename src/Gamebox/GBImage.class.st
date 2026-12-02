@@ -6,7 +6,7 @@ Class {
 		'svgText'
 	],
 	#pools : [
-		'CanvG',
+		
 		'PjBrowserGlobals'
 	],
 	#category : 'Gamebox',
@@ -16,7 +16,7 @@ Class {
 { #category : 'accessing' }
 GBImage >> drawOn: ctx [
 
-	Canvg fromString: ctx string: svgText
+	"Canvg fromString: ctx string: svgText"
 ]
 
 { #category : 'accessing' }

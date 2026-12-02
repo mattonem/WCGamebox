@@ -9,7 +9,6 @@ Class {
 		'node'
 	],
 	#pools : [
-		'CanvG',
 		'WebWorkerGlobals'
 	],
 	#category : 'Gamebox',
@@ -29,8 +28,7 @@ GameboxAppWebWorker class >> appLaunchBlock [
 	<pharoJsSkip>
 	| appClass |
 	appClass := self.
-	^ [
-		  globalThis importScripts: 'https://cdn.jsdelivr.net/npm/canvg@3.0.11/lib/umd.min.js'.
+	^ [ 
 		  appClass start ] asClosedBlock
 ]
 
@@ -113,8 +111,6 @@ GameboxAppWebWorker class >> updateHtmlRoot: root [
 
 	<pharoJsSkip>
 	root language: 'en'.
-	root stylesheet url:
-		'https://cdn.jsdelivr.net/npm/canvg@4.0.3/dist/index.min.js'
 ]
 
 { #category : 'initialize-release' }

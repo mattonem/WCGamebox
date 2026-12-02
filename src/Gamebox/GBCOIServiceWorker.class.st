@@ -193,9 +193,9 @@ GBCOIServiceWorker >> responseWithCOIHeaders: aResponse [
 { #category : 'start-stop' }
 GBCOIServiceWorker >> start [
 
-	(globalThis js_at: #window) isNil
-		ifTrue: [ self startServiceWorker ]
-		ifFalse: [ self registerServiceWorker ]
+	(globalThis hasOrInheritsProperty: #window)
+		ifFalse: [ self startServiceWorker ]
+		ifTrue: [ self registerServiceWorker ]
 ]
 
 { #category : 'service worker' }

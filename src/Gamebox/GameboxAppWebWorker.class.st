@@ -19,7 +19,7 @@ Class {
 GameboxAppWebWorker class >> appClasses [
 
 	<pharoJsSkip>
-	^ super appClasses , { WCGameBoxCanvas }
+	^ super appClasses , { WCGameBoxCanvas. }
 ]
 
 { #category : 'description' }

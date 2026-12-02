@@ -110,21 +110,6 @@ GameboxApp class >> workers [
 ]
 
 { #category : 'initialize-release' }
-GameboxApp >> addShapeTo: aScene [
-
-	| el |
-	aScene addElement: (el := self polygonFactory position:
-			       (0 to: 1000) atRandom @ (0 to: 1000) atRandom).
-	aScene triggerElementLast: debug
-]
-
-{ #category : 'description' }
-GameboxApp class >> workers [ 
-
-	^ { GameboxAppWebWorker }
-]
-
-{ #category : 'initialize-release' }
 GameboxApp >> start [
 
 	| ww clock mouseBuffer mouseArray |
@@ -174,5 +159,4 @@ GameboxApp >> start [
 				at: 2 put: event y ].
 	(self componentNamed: #plotter) onMouseClickDo: [ :event |
 		mouseArray at: 3 put: 1 ].
-	clock start
 ]

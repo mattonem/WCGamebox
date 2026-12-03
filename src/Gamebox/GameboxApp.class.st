@@ -106,13 +106,16 @@ GameboxApp class >> updateHtmlRoot: root [
 
 { #category : 'description' }
 GameboxApp class >> workers [
-	^ { GBCOIServiceWorker }
+
+	^ {
+		  GBCOIServiceWorker.
+		  GameboxAppWebWorker }
 ]
 
 { #category : 'initialize-release' }
 GameboxApp >> start [
 
-	| ww clock mouseBuffer mouseArray |
+	| ww mouseBuffer mouseArray |
 	super start.
 
 	self initializeComponentHolder.
@@ -158,5 +161,5 @@ GameboxApp >> start [
 				at: 1 put: event x;
 				at: 2 put: event y ].
 	(self componentNamed: #plotter) onMouseClickDo: [ :event |
-		mouseArray at: 3 put: 1 ].
+		mouseArray at: 3 put: 1 ]
 ]

@@ -27,10 +27,10 @@ Canvg >> applyAttributes: attributes toStyle: style [
 		:attribute |
 		(attributes includesKey: attribute) ifTrue: [
 			style at: attribute put: (attributes at: attribute) ] ].
-	((attributes at: 'style' ifAbsent: [ '' ]) findTokens: ';') do: [
+	((attributes at: 'style' ifAbsent: [ '' ]) split: ';') do: [
 		:declaration |
 		| parts |
-		parts := declaration findTokens: ':'.
+		parts := declaration split: ':'.
 		parts size = 2 ifTrue: [
 			style
 				at: (self trimString: parts first)

@@ -19,22 +19,39 @@ Canvg class >> fromString: aContext string: anSvgString [
 		  string: anSvgString
 ]
 
+{ #category : 'parsing' }
+Canvg class >> parse: anSvgString [
+
+	^ self new parse: anSvgString
+]
+
+{ #category : 'rendering' }
+Canvg class >> render: aDocument on: aContext [
+
+	^ self new renderDocument: aDocument on: aContext
+]
+
 { #category : 'private - parsing' }
 Canvg >> applyAttributes: attributes toStyle: style [
 
-	{ 'fill'. 'stroke'. 'stroke-width'. 'opacity'. 'fill-opacity'. 'stroke-opacity' }
+	{ 'color'. 'fill'. 'stroke'. 'stroke-width'. 'opacity'. 'fill-opacity'. 'stroke-opacity' }
 		do: [
 		:attribute |
 		(attributes includesKey: attribute) ifTrue: [
 			style at: attribute put: (attributes at: attribute) ] ].
-	((attributes at: 'style' ifAbsent: [ '' ]) split: ';') do: [
+	((attributes at: 'style' ifAbsent: [ '' ]) splitOn: ';') do: [
 		:declaration |
-		| parts |
-		parts := declaration split: ':'.
-		parts size = 2 ifTrue: [
+		| separator |
+		separator := 1.
+		[ separator <= declaration size
+		  and: [ (declaration at: separator) ~= $: ] ] whileTrue: [
+			separator := separator + 1 ].
+		(separator > 1 and: [ separator < declaration size ]) ifTrue: [
 			style
-				at: (self trimString: parts first)
-				put: (self trimString: parts second) ] ]
+				at: (self trimString: (declaration copyFrom: 1 to: separator - 1))
+				put: (self
+						 trimString:
+							 (declaration copyFrom: separator + 1 to: declaration size)) ] ]
 ]
 
 { #category : 'private - rendering' }
@@ -173,13 +190,30 @@ Canvg >> attributesFrom: tagContents [
 { #category : 'private - rendering' }
 Canvg >> beginShapeWithStyle: style [
 
+	| fillColor strokeColor |
 	context beginPath.
-	(style at: 'fill' ifAbsent: [ 'black' ]) = 'none'
-		ifFalse: [ context fillStyle: (style at: 'fill' ifAbsent: [ 'black' ]) ].
-	(style at: 'stroke' ifAbsent: [ 'none' ]) = 'none'
+	fillColor := self
+		             colorFor: (style at: 'fill' ifAbsent: [ 'black' ])
+		             style: style.
+	strokeColor := self
+		               colorFor: (style at: 'stroke' ifAbsent: [ 'none' ])
+		               style: style.
+	fillColor asLowercase = 'none'
+		ifFalse: [ context fillStyle: fillColor ].
+	strokeColor asLowercase = 'none'
 		ifFalse: [
-			context strokeStyle: (style at: 'stroke').
+			context strokeStyle: strokeColor.
 			context lineWidth: (self numberIn: (style at: 'stroke-width' ifAbsent: [ '1' ])) ]
+]
+
+{ #category : 'private - rendering' }
+Canvg >> colorFor: aColor style: style [
+
+	| color |
+	color := self trimString: aColor.
+	color asLowercase = 'currentcolor' ifTrue: [
+		^ self trimString: (style at: 'color' ifAbsent: [ 'black' ]) ].
+	^ color
 ]
 
 { #category : 'private - rendering' }
@@ -493,14 +527,7 @@ Canvg >> finishShapeWithStyle: style [
 { #category : 'rendering' }
 Canvg >> fromString: aContext string: anSvgString [
 
-	context := aContext.
-	svgText := anSvgString.
-	position := 1.
-	styleStack := OrderedCollection new.
-	styleStack add: Dictionary new.
-	styleStack first at: 'fill' put: 'black'.
-	styleStack first at: 'stroke' put: 'none'.
-	self parseSvg.
+	self renderDocument: (self parse: anSvgString) on: aContext.
 	^ self
 ]
 
@@ -555,37 +582,76 @@ Canvg >> numbersIn: aString [
 ]
 
 { #category : 'private - parsing' }
-Canvg >> parseSvg [
+Canvg >> parse: anSvgString [
 
-	| tagContents name closing selfClosing attributes style |
+	| tagContents name closing selfClosing attributes rootElement elementStack element |
+	svgText := anSvgString.
+	position := 1.
+	rootElement := nil.
+	elementStack := OrderedCollection new.
 	[ (tagContents := self nextTag) notNil ] whileTrue: [
 		tagContents isEmpty ifFalse: [
-			((tagContents first = $? or: [ tagContents first = $! ]))
+			(tagContents first = $? or: [ tagContents first = $! ])
 				ifFalse: [
 					closing := tagContents first = $/.
-					closing ifTrue: [
-						styleStack size > 1 ifTrue: [
-							context restore.
-							styleStack removeLast ] ]
+					closing
+						ifTrue: [
+							name := self tagNameFrom: tagContents.
+							elementStack isEmpty ifTrue: [
+								self error: 'Unexpected closing SVG element: ' , name ].
+							(elementStack last name = name) ifFalse: [
+								self error: 'Mismatched closing SVG element: ' , name ].
+							elementStack removeLast ]
 						ifFalse: [
 							name := self tagNameFrom: tagContents.
 							attributes := self attributesFrom: tagContents.
-							style := styleStack last copy.
-							self applyAttributes: attributes toStyle: style.
-							context save.
-							self applyTransform:
-								(attributes at: 'transform' ifAbsent: [ '' ]).
-							name = 'svg' ifTrue: [
-								self applyViewBox: (attributes at: 'viewBox' ifAbsent: [ '' ])
-									attributes: attributes ].
-							self drawElement: name attributes: attributes style: style.
+							element := CanvgElement name: name attributes: attributes.
+							elementStack isEmpty
+								ifTrue: [
+									rootElement ifNotNil: [
+										self error: 'SVG document has multiple root elements' ].
+									rootElement := element ]
+								ifFalse: [ elementStack last addChild: element ].
 							selfClosing := (self trimString: tagContents) last = $/.
-							selfClosing
-								ifTrue: [ context restore ]
-								ifFalse: [ styleStack add: style ] ] ] ] ].
-	[ styleStack size > 1 ] whileTrue: [
-		context restore.
-		styleStack removeLast ]
+							selfClosing ifFalse: [ elementStack add: element ] ] ] ] ].
+	elementStack isEmpty ifFalse: [ self error: 'Unclosed SVG elements' ].
+	^ CanvgDocument rootElement: rootElement
+]
+
+{ #category : 'rendering' }
+Canvg >> renderDocument: aDocument on: aContext [
+
+	context := aContext.
+	styleStack := OrderedCollection new.
+	styleStack add: (Dictionary new
+			 at: 'color' put: 'black';
+			 at: 'fill' put: 'black';
+			 at: 'stroke' put: 'none';
+			 yourself).
+	aDocument rootElement ifNotNil: [ :root | self renderElement: root ].
+	^ self
+]
+
+{ #category : 'private - rendering' }
+Canvg >> renderElement: anElement [
+
+	| name attributes style |
+	name := anElement name.
+	({ 'defs'. 'title'. 'desc'. 'metadata' } includes: name) ifTrue: [ ^ self ].
+	attributes := anElement attributes.
+	style := styleStack last copy.
+	self applyAttributes: attributes toStyle: style.
+	context save.
+	self applyTransform: (attributes at: 'transform' ifAbsent: [ '' ]).
+	name = 'svg' ifTrue: [
+		self
+			applyViewBox: (attributes at: 'viewBox' ifAbsent: [ '' ])
+			attributes: attributes ].
+	self drawElement: name attributes: attributes style: style.
+	styleStack add: style.
+	anElement children do: [ :child | self renderElement: child ].
+	styleStack removeLast.
+	context restore
 ]
 
 { #category : 'private - parsing' }

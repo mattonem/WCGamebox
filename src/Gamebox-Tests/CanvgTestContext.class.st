@@ -2,7 +2,8 @@ Class {
 	#name : 'CanvgTestContext',
 	#superclass : 'Object',
 	#instVars : [
-		'calls'
+		'calls',
+		'argumentsBySelector'
 	],
 	#category : 'Gamebox-Tests',
 	#package : 'Gamebox-Tests'
@@ -14,10 +15,18 @@ CanvgTestContext >> calls [
 	^ calls
 ]
 
+{ #category : 'accessing' }
+CanvgTestContext >> argumentsFor: aSelector [
+
+	^ argumentsBySelector at: aSelector ifAbsent: [ #() ]
+]
+
 { #category : 'private' }
 CanvgTestContext >> doesNotUnderstand: aMessage [
 
 	calls add: aMessage selector.
+	(argumentsBySelector at: aMessage selector ifAbsentPut: [ OrderedCollection new ])
+		add: aMessage arguments.
 	^ nil
 ]
 
@@ -25,5 +34,6 @@ CanvgTestContext >> doesNotUnderstand: aMessage [
 CanvgTestContext >> initialize [
 
 	super initialize.
-	calls := OrderedCollection new
+	calls := OrderedCollection new.
+	argumentsBySelector := Dictionary new
 ]

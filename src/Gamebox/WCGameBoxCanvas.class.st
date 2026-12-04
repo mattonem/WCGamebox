@@ -127,11 +127,17 @@ WCGameBoxCanvas >> start [
 	super start.
 ]
 
+{ #category : 'rendering' }
+WCGameBoxCanvas >> transferControlToOffscreen [
+
+	^ (self getElementById: #plot) transferControlToOffscreen
+]
+
 { #category : 'accessing' }
 WCGameBoxCanvas >> update [
 
 	scene announcer announce: (GBFullDrawingNow new
-			 context: self context;
+			 canvas: self context;
 			 yourself)
 ]
 

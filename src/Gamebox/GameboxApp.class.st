@@ -3,11 +3,8 @@ Class {
 	#superclass : 'PjFileBasedWebApp',
 	#traits : 'StaticComponentHolder',
 	#classTraits : 'StaticComponentHolder classTrait',
-	#instVars : [
-		'clock',
-		'debug',
-		'reference',
-		'sceneTitle'
+	#pools : [
+		'WebWorkerGlobals'
 	],
 	#classInstVars : [
 		'staticComponents'
@@ -109,345 +106,60 @@ GameboxApp class >> updateHtmlRoot: root [
 
 { #category : 'description' }
 GameboxApp class >> workers [
-	^ { GBCOIServiceWorker }
-]
 
-{ #category : 'initialize-release' }
-GameboxApp >> addShapeTo: aScene [
-
-	| el |
-	aScene addElement: (el := self polygonFactory position:
-			       (0 to: 1000) atRandom @ (0 to: 1000) atRandom).
-	aScene triggerElementLast: debug
-]
-
-{ #category : 'as yet unclassified' }
-GameboxApp >> lightBlueBackground [
-
-	| node |
-	node := GBNode new.
-	node addElement: (GBPolygon new
-			 color: '#CCFFFF';
-			 points: {
-					 (0 @ 0).
-					 (0 @ 1000).
-					 (1000 @ 1000).
-					 (1000 @ 0) }).
-	^ node
-]
-
-{ #category : 'as yet unclassified' }
-GameboxApp >> loadbarNextScene [
-
-	| ref poly |
-	ref := GBDrawingScale new scale: 4 @ 4.
-	ref
-		addElement: (poly := GBPolygon new
-				         color: 'blue';
-				         points: {
-						         (-10 @ -5).
-						         (0 @ -5).
-						         (0 @ -10).
-						         (10 @ 0).
-						         (0 @ 10).
-						         (0 @ 5).
-						         (-10 @ 5) };
-				         yourself);
-		addElement: (GBMouseOverPolygon new points: poly points);
-		addElement: (GBMouseClickPolygon new points: poly points);
-		addElement: (GBScript new
-				 on: GBMouseOverStarted;
-				 do: [ :ev | ref scale: 8 @ 8 ]);
-		addElement: (GBScript new
-				 on: GBMouseOverEnded;
-				 do: [ :ev | ref scale: 4 @ 4 ]);
-		addElement: (GBScript new
-				 on: GBMouseElementClicked;
-				 do: [ :ev | self startLogoScene ]).
-	^ ref
-]
-
-{ #category : 'as yet unclassified' }
-GameboxApp >> logoFactory [
-
-	| node ref ref2 img |
-
-	img := GBImage new
-		       url: 'https://www.svgrepo.com/show/219787/camping-tent.svg';
-		       yourself.
-	node := GBNode new.
-	ref2 := GBDrawingTranslation new
-		        name: 'center';
-		        position: -400 @ -400;
-		        yourself.
-	ref := GBDrawingScale new
-		       name: 'scale';
-		       yourself.
-	ref2 addElement: img.
-	ref addElement: ref2.
-	node addElement: ref.
-	ref addElement: (GBMouseOverCircle new r: 400).
-	ref addElement: (GBMouseClickCircle new r: 400).
-	ref addElement: (GBScript new
-			 on: GBMouseOverStarted;
-			 do: [ :e | ref scale: 1.1 @ 1.1 ]).
-	ref addElement: (GBScript new
-			 on: GBMouseOverEnded;
-			 do: [ :e | ref scale: 1 @ 1 ]).
-	ref addElement: (GBScript new
-			 on: GBMouseElementClicked;
-			 do: [ :e | self startPolygonScene ]).
-
-	^ node
-]
-
-{ #category : 'as yet unclassified' }
-GameboxApp >> octopusFactory [
-
-	| ref ref2 ref3 |
-	ref := GBDrawingRotation new angle: 0.
-	ref2 := ref scaleRef: 0.2 @ 0.2.
-	ref3 := ref2 translation: 600 @ 0.
-	(ref3 translation: -400 @ -400) addElement: (GBImage new
-			 url: 'https://www.svgrepo.com/show/485003/octopus.svg';
-			 yourself).
-	ref addElement: (GBRotationAnimation new speed: -2).
-	^ ref
-]
-
-{ #category : 'as yet unclassified' }
-GameboxApp >> octopusNextScene [
-
-	| ref poly |
-	ref := GBDrawingScale new scale: 4 @ 4.
-	ref
-		addElement: (poly := GBPolygon new
-				         color: 'blue';
-				         points: {
-						         (-10 @ -5).
-						         (0 @ -5).
-						         (0 @ -10).
-						         (10 @ 0).
-						         (0 @ 10).
-						         (0 @ 5).
-						         (-10 @ 5) };
-				         yourself);
-		addElement: (GBMouseOverPolygon new points: poly points);
-		addElement: (GBMouseClickPolygon new points: poly points);
-		addElement: (GBScript new
-				 on: GBMouseOverStarted;
-				 do: [ :ev | ref scale: 8 @ 8 ]);
-		addElement: (GBScript new
-				 on: GBMouseOverEnded;
-				 do: [ :ev | ref scale: 4 @ 4 ]);
-		addElement: (GBScript new
-				 on: GBMouseElementClicked;
-				 do: [ :ev | self startLoadBar ]).
-	^ ref
-]
-
-{ #category : 'as yet unclassified' }
-GameboxApp >> polygonFactory [
-
-	| ref poly animation ref2 |
-	ref := GBDrawingTranslation new position: 0 @ 0.
-
-	ref2 := (ref scaleRef: 4 @ 4) rotation: 0.
-	ref2
-		addElement: (poly := GBPolygon new
-				         color: self randomColor;
-				         points: {
-						         (20 @ 0).
-						         (10 @ (20 * (3 sqrt / 2))).
-						         (-10 @ (20 * (3 sqrt / 2))).
-						         (-20 @ 0).
-						         (-10 @ (20 * (0 - 3 sqrt / 2))).
-						         (10 @ (20 * (0 - 3 sqrt / 2))) };
-				         yourself);
-		addElement: (animation := GBRotationAnimation new speed: -3);
-		addElement: (GBMouseOverPolygon new points: poly points);
-		addElement: (GBMouseClickPolygon new points: poly points);
-		addElement: (GBScript new
-				 on: GBMouseOverStarted;
-				 do: [ :ev | animation speed: 0 ]);
-		addElement: (GBScript new
-				 on: GBMouseOverEnded;
-				 do: [ :ev | animation speed: -3 ]);
-		addElement: (GBScript new
-				 on: GBMouseElementClicked;
-				 do: [ :ev |
-					 | newShape |
-					 reference addElement: (newShape := self polygonFactory
-								              position:
-									              (-500 to: 500) atRandom
-									              @ (-500 to: 500) atRandom;
-								              yourself).
-					 reference triggerElementFirst: newShape ]).
-	(ref2 translation: -15 @ 0) addElement: (GBText new
-			 text: 'click me';
-			 font: '10px serif').
-	^ ref
-]
-
-{ #category : 'as yet unclassified' }
-GameboxApp >> polygonNextScene [
-
-	| ref poly |
-	ref := GBDrawingScale new
-		       scale: 4 @ 4.
-	ref
-		addElement: (poly := GBPolygon new
-				         color: 'blue';
-				         points: {
-						         (-10 @ -5).
-						         (0 @ -5).
-						         (0 @ -10).
-						         (10 @ 0).
-						         (0 @ 10).
-						         (0 @ 5).
-						         (-10 @ 5) };
-				         yourself);
-		addElement: (GBMouseOverPolygon new points: poly points);
-		addElement: (GBMouseClickPolygon new points: poly points);
-		addElement: (GBScript new
-				 on: GBMouseOverStarted;
-				 do: [ :ev | ref scale: 8@8 ]);
-		addElement: (GBScript new
-				 on: GBMouseOverEnded;
-				 do: [ :ev | ref scale: 4@4 ]);
-		addElement: (GBScript new
-				 on: GBMouseElementClicked;
-				 do: [ :ev | self startClip ]).
-	^ ref
-]
-
-{ #category : 'as yet unclassified' }
-GameboxApp >> randomColor [
-
-	| value r g b |
-	value := (0 to: 255) atRandom.
-	r := (value asInteger toString: 16) padStart: 2 with: '0'.
-	value := (0 to: 255) atRandom.
-	g := (value asInteger toString: 16) padStart: 2 with: '0'.
-	value := (0 to: 255) atRandom.
-	b := (value asInteger toString: 16) padStart: 2 with: '0'.
-	^ '#' , r , g , b
-]
-
-{ #category : 'as yet unclassified' }
-GameboxApp >> sceneFactory [
-
-	| node orchestrator drawEvent bg |
-	drawEvent := GBDrawFullClearSequenceStart new
-		             context: (self componentNamed: #plotter) context;
-		             yourself.
-
-	orchestrator := GBOchestrator new
-		                sequence: {
-				                GBCalculate new.
-				                GBUpdate new.
-				                drawEvent };
-		                yourself.
-	clock := GBClock new.
-	clock requestedTps: 120.
-	clock waitUntilIsFinished: orchestrator.
-	node := GBNode new.
-	node addElement: (reference := GBDrawingTranslation new
-			              position: 500 @ 500;
-			              yourself).
-	node addElement: clock.
-	node addElement: orchestrator.
-	node addElement: GBDrawSequencer new.
-	node addElement: (debug := GBDebugger new).
-	node addElement: (GBCaptureMouseClick new
-			 onCanvas: (self componentNamed: #plotter);
-			 yourself).
-	node addElement: (GBCaptureMouseMove new
-			 onCanvas: (self componentNamed: #plotter);
-			 yourself).
-	node addElement: (bg := self lightBlueBackground).
-	node triggerElementFirst: bg.
-	(node translation: 500 @ 100) addElement: (sceneTitle := GBText new
-			               text: 'scene title';
-			               textAlign: 'center';
-			               font: '80px Arial';
-			               yourself).
-	self startLoadBar.
-	^ node
+	^ {
+		  GBCOIServiceWorker.
+		  GameboxAppWebWorker }
 ]
 
 { #category : 'initialize-release' }
 GameboxApp >> start [
 
+	| ww mouseBuffer mouseArray |
 	super start.
 
 	self initializeComponentHolder.
+	ww := WebJobWorker createWorker: GameboxAppWebWorker.
+	mouseBuffer := SharedArrayBuffer new: 64.
+	mouseArray := Int32Array new: mouseBuffer.
+	ww announcer
+		when: GBWWReady
+		do: [ :announcement |
+				| job offscreen event |
+				offscreen := (self componentNamed: #plotter)
+					             transferControlToOffscreen.
+				event := GBWWSetupCanvas new
+					         canvas: offscreen;
+					         mouseBuffer: mouseBuffer;
+					         yourself.
 
-	(self componentNamed: #plotter) scene: self sceneFactory.
+				job := ww postMessage: event.
+				job callbackBlock: [
+						console log: 'canvas set'.
+						ww postMessage: GBWWStart new ] ]
+		for: self.
 	(document getElementById: #start)
 		addEventListener: #click
-		block: [ clock start ].
+		block: [ ww postMessage: GBWWStart new ].
 	(document getElementById: #stop)
 		addEventListener: #click
-		block: [ clock stop ].
-	(document getElementById: #tps)
-		addEventListener: #input
-		block: [ clock requestedTps: (document getElementById: #tps) value ].
+		block: [ ww postMessage: GBWWStop new ].
+
+	(document getElementById: #tps) addEventListener: #input block: [
+			ww postMessage: (GBWWRequestTPS new
+					 requestedValue: (document getElementById: #tps) value;
+					 yourself) ].
 	(document getElementById: #timeFactor)
 		addEventListener: #input
 		block: [
-			clock timeFactor:
-				(document getElementById: #timeFactor) value asInteger / 100 ].
-	clock start
-]
-
-{ #category : 'as yet unclassified' }
-GameboxApp >> startClip [
-
-	| clip |
-	reference deleteAllChildren.
-	sceneTitle text: 'Clipping'.
-	reference addElement: (clip := GBClipperCircle new
-			         r: 100;
-			         addElement: self octopusFactory).
-	reference announcer
-		when: GBMouseGlobalMove
-		do: [ :e | clip center: e position ]
-		for: clip.
-	(reference translation: 300 @ 0) addElement: self octopusNextScene
-]
-
-{ #category : 'as yet unclassified' }
-GameboxApp >> startLoadBar [
-
-	| bar tasks |
-	reference deleteAllChildren.
-	sceneTitle text: 'Loading bar'.
-	reference addElement: (bar := GBLoadingBar new
-			        min: 0;
-			        max: 200;
-			        yourself).
-	tasks := (1 to: 200) collect: [ :e | [ 1 ] ].
-	(reference translation: 300 @ 0) addElement: self loadbarNextScene.
-	GBTaskSequenceManager new
-		sequence: tasks;
-		inBetweenDo: [ bar progressInc ];
-		do
-]
-
-{ #category : 'as yet unclassified' }
-GameboxApp >> startLogoScene [
-
-	reference deleteAllChildren.
-	sceneTitle text: 'SVG'.
-	reference addElement: self logoFactory
-]
-
-{ #category : 'as yet unclassified' }
-GameboxApp >> startPolygonScene [
-
-	reference deleteAllChildren.
-	reference addElement: self polygonFactory.
-	sceneTitle text: 'Polygons'.
-	(reference translation: 300 @ 0) addElement: self polygonNextScene
+				ww postMessage: (GBWWRequestTimeFactor new
+						 timeFactor:
+							 (document getElementById: #timeFactor) value asInteger / 100;
+						 yourself) ].
+	(self componentNamed: #plotter) onMouseMoveDo: [ :event |
+			mouseArray
+				at: 1 put: event x;
+				at: 2 put: event y ].
+	(self componentNamed: #plotter) onMouseClickDo: [ :event |
+		mouseArray at: 3 put: 1 ]
 ]

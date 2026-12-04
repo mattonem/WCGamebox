@@ -5,22 +5,28 @@ Class {
 		'sequence',
 		'inBetweenDo',
 		'index',
-		'element',
+		'bus',
 		'progressEvent',
 		'taskFinished'
 	],
 	#pools : [
-		'PjBrowserGlobals'
+		'WebWorkerGlobals'
 	],
 	#category : 'Gamebox',
 	#package : 'Gamebox'
 }
 
+{ #category : 'adding' }
+GBTaskSequenceManager >> addEventListener: event block: aBlock [
+	<javascript: 'globalThis.addEventListener(event, aBlock)'>
+
+]
+
 { #category : 'accessing' }
 GBTaskSequenceManager >> do [
 
 	index = 1 ifFalse: [ ^ self ].
-	element dispatchEvent: progressEvent
+	globalThis dispatchEvent: progressEvent
 ]
 
 { #category : 'accessing' }
@@ -28,13 +34,13 @@ GBTaskSequenceManager >> doNext [
 
 	index > sequence size ifTrue: [
 		index := 1.
-		element dispatchEvent: taskFinished.
+		globalThis dispatchEvent: taskFinished.
 		^ self ].
 	(sequence at: index) value.
 	index := index + 1.
 	inBetweenDo value.
-	window
-		setTimeout: [ element dispatchEvent: progressEvent ]
+	globalThis 
+		setTimeout: [ globalThis dispatchEvent: progressEvent ]
 		in: 0
 ]
 
@@ -55,17 +61,17 @@ GBTaskSequenceManager >> initialize [
 
 	super initialize.
 	index := 1.
-	element := document createElement: 'null'.
-	element addEventListener: 'progressEvent' block: [ self doNext ].
+	
+	globalThis addEventListener: 'progressEvent' block: [ self doNext ].
 	inBetweenDo := [  ].
-	progressEvent := (Event new: 'progressEvent').
+	progressEvent := (Event new: 'progressEvent'). 
 	taskFinished := (Event new: 'tasksFinished').
 ]
 
 { #category : 'accessing' }
 GBTaskSequenceManager >> onFinishDo: aBlock [
 
-	element addEventListener: 'tasksFinished' block: aBlock
+	globalThis addEventListener: 'tasksFinished' block: aBlock
 ]
 
 { #category : 'accessing' }
@@ -85,5 +91,5 @@ GBTaskSequenceManager >> syncDo [
 
 	index = 1 ifFalse: [ ^ self ].
 	sequence do: [ :e | e value ].
-	element dispatchEvent: taskFinished.
+	globalThis dispatchEvent: taskFinished.
 ]

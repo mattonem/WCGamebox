@@ -363,7 +363,7 @@ Canvg >> drawPathData: pathData style: style [
 			ifFalse: [
 				command ifNil: [ ^ self ] ].
 		command ifNotNil: [
-			relative := command ~= command asLowercase.
+			relative := command = command asLowercase.
 			arity := self pathCommandArity: command.
 			command asLowercase = $z
 				ifTrue: [

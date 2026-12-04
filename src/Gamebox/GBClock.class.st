@@ -69,12 +69,19 @@ GBClock >> loop [
 	nextUpdateDue := lastUpdate + requestedPeriodMs.
 	lastUpdate := loopStartTime.
 	dt := nextUpdateDue - self _timeNow.
-	dt > 4
-		ifTrue: [
+
+	(dt < 4 and: [ self randomBoolean ])
+		ifFalse: [
 				timeoutId := globalThis
 					             setTimeout: [ self loop ]
 					             afterMilliseconds: dt ]
-		ifFalse: [ globalThis queueMicrotask: [ self loop ] ]
+		ifTrue: [ globalThis queueMicrotask: [ self loop ] ]
+]
+
+{ #category : 'as yet unclassified' }
+GBClock >> randomBoolean [
+	<javascript: 'return Math.random() > 0.1'>
+	^ (1 to: 10) atRandom = 1
 ]
 
 { #category : 'as yet unclassified' }

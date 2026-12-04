@@ -22,8 +22,8 @@ GBImage >> drawOn: ctx [
 GBImage >> initialize [
 
 	super initialize.
-	svgText := ''.
-	
+	svgText := '<svg><rect x="1" y="2" width="30" height="40" fill="red"/></svg>'.
+
 	globalThis
 		fetch: 'https://www.svgrepo.com/show/219787/camping-tent.svg'
 		then: [ :response | svgText := response text ]
@@ -33,5 +33,6 @@ GBImage >> initialize [
 GBImage >> url: anObject [
 	globalThis
 		fetch: anObject
-		then: [ :response | svgText := response text ]
+		then: [ :response | svgText := response text ].
+		
 ]

@@ -172,10 +172,8 @@ GameboxAppWebWorker >> loadbarNextScene [
 GameboxAppWebWorker >> logoFactory [
 
 	| node ref ref2 img |
-
-	img := GBImage new
-		       url: 'https://www.svgrepo.com/show/219787/camping-tent.svg';
-		       yourself.
+	img := GBImage new yourself.
+	"  url: 'https://www.svgrepo.com/show/219787/camping-tent.svg';"
 	node := GBNode new.
 	ref2 := GBDrawingTranslation new
 		        name: 'center';
@@ -271,7 +269,7 @@ GameboxAppWebWorker >> polygonFactory [
 						         (-10 @ (20 * (0 - 3 sqrt / 2))).
 						         (10 @ (20 * (0 - 3 sqrt / 2))) };
 				         yourself);
-		addElement: (animation := GBRotationAnimation new speed: -3);
+		addElement: (animation := GBRotationAnimation new speed: -0.5);
 		addElement: (GBMouseOverPolygon new points: poly points);
 		addElement: (GBMouseClickPolygon new points: poly points);
 		addElement: (GBScript new
@@ -279,7 +277,7 @@ GameboxAppWebWorker >> polygonFactory [
 				 do: [ :ev | animation speed: 0 ]);
 		addElement: (GBScript new
 				 on: GBMouseOverEnded;
-				 do: [ :ev | animation speed: -3 ]);
+				 do: [ :ev | animation speed: -0.5 ]);
 		addElement: (GBScript new
 				 on: GBMouseElementClicked;
 				 do: [ :ev | 
@@ -435,7 +433,7 @@ GameboxAppWebWorker >> startClip [
 { #category : 'as yet unclassified' }
 GameboxAppWebWorker >> startLoadBar [
 
-	| bar tasks |
+	| bar  |
 	reference deleteAllChildren.
 	sceneTitle text: 'Loading bar'.
 	reference addElement: (bar := GBLoadingBar new

@@ -1,8 +1,8 @@
 Class {
 	#name : 'GBWWRequestTPS',
 	#superclass : 'Announcement',
-	#traits : 'GBWWTranferableAnnouncement',
-	#classTraits : 'GBWWTranferableAnnouncement classTrait',
+	#traits : 'WWTranferableAnnouncement',
+	#classTraits : 'WWTranferableAnnouncement classTrait',
 	#instVars : [
 		'value',
 		'requestedValue'

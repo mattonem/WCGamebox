@@ -1,8 +1,8 @@
 Class {
 	#name : 'GBWWSetupCanvas',
 	#superclass : 'Announcement',
-	#traits : 'GBWWTranferableAnnouncement',
-	#classTraits : 'GBWWTranferableAnnouncement classTrait',
+	#traits : 'WWTranferableAnnouncement',
+	#classTraits : 'WWTranferableAnnouncement classTrait',
 	#instVars : [
 		'canvas',
 		'mouseBuffer'

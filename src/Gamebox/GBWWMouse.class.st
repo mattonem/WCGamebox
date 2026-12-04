@@ -1,8 +1,8 @@
 Class {
 	#name : 'GBWWMouse',
 	#superclass : 'Announcement',
-	#traits : 'GBWWTranferableAnnouncement',
-	#classTraits : 'GBWWTranferableAnnouncement classTrait',
+	#traits : 'WWTranferableAnnouncement',
+	#classTraits : 'WWTranferableAnnouncement classTrait',
 	#pools : [
 		'WebWorkerGlobals'
 	],

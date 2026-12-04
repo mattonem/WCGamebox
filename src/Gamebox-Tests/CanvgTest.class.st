@@ -20,6 +20,23 @@ CanvgTest >> testParsesAndDrawsBasicSvgWithoutDomParser [
 ]
 
 { #category : 'tests' }
+CanvgTest >> testParsesGroupedSvgWithViewBoxAndSmoothCubicPath [
+
+	| context bezierSelector |
+	context := CanvgTestContext new.
+	bezierSelector := #bezierCurveTo:and:and:and:and:and:.
+	Canvg
+		fromString: context
+		string:
+			'<svg width="800px" height="800px" viewBox="0 0 512 512"><g><circle style="fill:#FF873D;" cx="256" cy="255.945" r="255.945"/><path style="fill:#E84F4F;" d="M 0 0 C 10 0 10 10 20 10 S 30 20 40 10 c 5 0 5 5 10 5"/></g></svg>'.
+	self assert: (context calls includes: #scale:and:).
+	self assert: (context calls includes: #arc:and:radius:and:and:).
+	self assert: (context calls includes: #fillStyle:).
+	self assert: ((context calls select: [ :selector | selector = bezierSelector ]) size)
+		equals: 3
+]
+
+{ #category : 'tests' }
 CanvgTest >> testReadsSignedAndExponentNumbers [
 
 	self

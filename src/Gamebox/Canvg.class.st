@@ -308,7 +308,7 @@ Canvg >> drawLine: attributes style: style [
 { #category : 'private - rendering' }
 Canvg >> drawPathData: pathData style: style [
 
-	| tokens index command x y startX startY relative arity values x1 y1 x2 y2 |
+	| tokens index command x y startX startY relative arity values x1 y1 x2 y2 previousCommand lastControlX lastControlY |
 	tokens := self pathTokensFrom: pathData.
 	index := 1.
 	command := nil.
@@ -316,6 +316,9 @@ Canvg >> drawPathData: pathData style: style [
 	y := 0.
 	startX := 0.
 	startY := 0.
+	previousCommand := nil.
+	lastControlX := 0.
+	lastControlY := 0.
 	[ index <= tokens size ] whileTrue: [
 		| token |
 		token := tokens at: index.
@@ -333,6 +336,7 @@ Canvg >> drawPathData: pathData style: style [
 					context closePath.
 					x := startX.
 					y := startY.
+					previousCommand := nil.
 					command := nil ]
 				ifFalse: [
 					(arity = 0 or: [ index + arity - 1 > tokens size ]) ifTrue: [
@@ -347,6 +351,7 @@ Canvg >> drawPathData: pathData style: style [
 								context moveTo: x and: y.
 								startX := x.
 								startY := y.
+								previousCommand := $m.
 								command := relative
 								           ifTrue: [ $l ]
 								           ifFalse: [ $L ] ]
@@ -354,13 +359,16 @@ Canvg >> drawPathData: pathData style: style [
 								command asLowercase = $l ifTrue: [
 									x := (relative ifTrue: [ x ] ifFalse: [ 0 ]) + values first.
 									y := (relative ifTrue: [ y ] ifFalse: [ 0 ]) + values second.
-									context lineTo: x and: y ].
+									context lineTo: x and: y.
+									previousCommand := $l ].
 								command asLowercase = $h ifTrue: [
 									x := (relative ifTrue: [ x ] ifFalse: [ 0 ]) + values first.
-									context lineTo: x and: y ].
+									context lineTo: x and: y.
+									previousCommand := $h ].
 								command asLowercase = $v ifTrue: [
 									y := (relative ifTrue: [ y ] ifFalse: [ 0 ]) + values first.
-									context lineTo: x and: y ].
+									context lineTo: x and: y.
+									previousCommand := $v ].
 								command asLowercase = $c ifTrue: [
 									x1 := (relative ifTrue: [ x ] ifFalse: [ 0 ]) + values first.
 									y1 := (relative ifTrue: [ y ] ifFalse: [ 0 ]) + values second.
@@ -374,7 +382,37 @@ Canvg >> drawPathData: pathData style: style [
 										and: x2
 										and: y2
 										and: x
-										and: y ].
+										and: y.
+									lastControlX := x2.
+									lastControlY := y2.
+									previousCommand := $c ].
+								command asLowercase = $s ifTrue: [
+									x1 := (previousCommand = $c or: [
+										        previousCommand = $s ])
+										      ifTrue: [ 2 * x - lastControlX ]
+										      ifFalse: [ x ].
+									y1 := (previousCommand = $c or: [
+										        previousCommand = $s ])
+										      ifTrue: [ 2 * y - lastControlY ]
+										      ifFalse: [ y ].
+									x2 := (relative ifTrue: [ x ] ifFalse: [ 0 ])
+									      + values first.
+									y2 := (relative ifTrue: [ y ] ifFalse: [ 0 ])
+									      + values second.
+									x := (relative ifTrue: [ x ] ifFalse: [ 0 ])
+									     + values third.
+									y := (relative ifTrue: [ y ] ifFalse: [ 0 ])
+									     + values fourth.
+									context
+										bezierCurveTo: x1
+										and: y1
+										and: x2
+										and: y2
+										and: x
+										and: y.
+									lastControlX := x2.
+									lastControlY := y2.
+									previousCommand := $s ].
 								command asLowercase = $q ifTrue: [
 									x1 := (relative ifTrue: [ x ] ifFalse: [ 0 ]) + values first.
 									y1 := (relative ifTrue: [ y ] ifFalse: [ 0 ]) + values second.
@@ -384,7 +422,8 @@ Canvg >> drawPathData: pathData style: style [
 										quadraticCurveTo: x1
 										and: y1
 										and: x
-										and: y ].
+										and: y.
+									previousCommand := $q ].
 								command asLowercase = $a ifTrue: [
 									x1 := (relative ifTrue: [ x ] ifFalse: [ 0 ]) + values sixth.
 									y1 := (relative ifTrue: [ y ] ifFalse: [ 0 ]) + values seventh.
@@ -399,10 +438,11 @@ Canvg >> drawPathData: pathData style: style [
 										toX: x1
 										y: y1.
 									x := x1.
-									y := y1 ].
+									y := y1.
+									previousCommand := $a ].
 								command asLowercase = $m ifFalse: [
 									command asLowercase = $z ifFalse: [
-										(#($l $h $v $c $q $a) includes: command asLowercase)
+										(#($l $h $v $c $s $q $a) includes: command asLowercase)
 											ifFalse: [ command := nil ] ] ] ] ] ] ].
 	self finishShapeWithStyle: style
 ]
@@ -556,6 +596,7 @@ Canvg >> pathCommandArity: command [
 	command asLowercase = $h ifTrue: [ ^ 1 ].
 	command asLowercase = $v ifTrue: [ ^ 1 ].
 	command asLowercase = $c ifTrue: [ ^ 6 ].
+	command asLowercase = $s ifTrue: [ ^ 4 ].
 	command asLowercase = $q ifTrue: [ ^ 4 ].
 	command asLowercase = $a ifTrue: [ ^ 7 ].
 	command asLowercase = $z ifTrue: [ ^ 0 ].
@@ -570,7 +611,7 @@ Canvg >> pathTokensFrom: pathData [
 	index := 1.
 	[ index <= pathData size ] whileTrue: [
 		character := pathData at: index.
-		('MmLlHhVvCcQqAaZz' includes: character)
+		('MmLlHhVvCcSsQqAaZz' includes: character)
 			ifTrue: [
 				tokens add: character.
 				index := index + 1 ]

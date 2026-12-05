@@ -58,7 +58,6 @@ GBImage >> text1 [
 { #category : 'accessing' }
 GBImage >> url: anObject [
 
-	globalThis
-		fetch: anObject
-		then: [ :response | self svg: (Canvg parse: response text) ]
+	(globalThis fetch: anObject) then: [ :response |
+		response text then: [ :svgText | self svg: (Canvg parse: svgText) ] ]
 ]

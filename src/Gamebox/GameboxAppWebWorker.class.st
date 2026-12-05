@@ -112,7 +112,7 @@ GameboxAppWebWorker >> octopusFactory [
 	(ref3 translation: -400 @ -400) addElement: (GBImage new
 			 url: 'https://www.svgrepo.com/show/485003/octopus.svg';
 			 yourself).
-	ref addElement: (GBRotationAnimation new speed: -2).
+	ref addElement: (GBRotationAnimation new speed: -0.5).
 	^ ref
 ]
 

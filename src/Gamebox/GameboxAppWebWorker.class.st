@@ -256,7 +256,6 @@ GameboxAppWebWorker >> sceneFactory [
 		                yourself.
 	clock := GBClock new.
 	clock requestedTps: 120.
-	clock waitUntilIsFinished: orchestrator.
 
 	node := GBNode new.
 	node announcer

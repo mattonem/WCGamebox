@@ -6,8 +6,11 @@ Class {
 		'inBetweenDo',
 		'index',
 		'bus',
-		'progressEvent',
-		'taskFinished'
+		'taskFinished',
+		'isRunning',
+		'isPaused',
+		'taskOnGoing',
+		'onFinish'
 	],
 	#pools : [
 		'WebWorkerGlobals'
@@ -16,32 +19,11 @@ Class {
 	#package : 'Gamebox'
 }
 
-{ #category : 'adding' }
-GBTaskSequenceManager >> addEventListener: event block: aBlock [
-	<javascript: 'globalThis.addEventListener(event, aBlock)'>
-
-]
-
 { #category : 'accessing' }
 GBTaskSequenceManager >> do [
 
 	index = 1 ifFalse: [ ^ self ].
-	globalThis dispatchEvent: progressEvent
-]
-
-{ #category : 'accessing' }
-GBTaskSequenceManager >> doNext [
-
-	index > sequence size ifTrue: [
-		index := 1.
-		globalThis dispatchEvent: taskFinished.
-		^ self ].
-	(sequence at: index) value.
-	index := index + 1.
-	inBetweenDo value.
-	globalThis 
-		setTimeout: [ globalThis dispatchEvent: progressEvent ]
-		in: 0
+	self processNextTask .
 ]
 
 { #category : 'accessing' }
@@ -61,17 +43,48 @@ GBTaskSequenceManager >> initialize [
 
 	super initialize.
 	index := 1.
-	
-	globalThis addEventListener: 'progressEvent' block: [ self doNext ].
+	isRunning := false.
+	taskOnGoing := false.
 	inBetweenDo := [  ].
-	progressEvent := (Event new: 'progressEvent'). 
-	taskFinished := (Event new: 'tasksFinished').
+	onFinish := [  ].
 ]
 
 { #category : 'accessing' }
 GBTaskSequenceManager >> onFinishDo: aBlock [
 
-	globalThis addEventListener: 'tasksFinished' block: aBlock
+	onFinish := aBlock
+]
+
+{ #category : 'accessing' }
+GBTaskSequenceManager >> postTask: aBlock [
+
+	globalThis scheduler
+		postTask: aBlock
+		priority: { (#priority -> 'background') } asJsObject
+]
+
+{ #category : 'accessing' }
+GBTaskSequenceManager >> postTask: aBlock priority: aPriority [
+
+	globalThis scheduler postTask: aBlock priority: aPriority
+]
+
+{ #category : 'accessing' }
+GBTaskSequenceManager >> processNextTask [
+
+	index > sequence size ifTrue: [
+			index := 1.
+			onFinish value.
+			^ self ].
+
+	self
+		postTask: [
+				| aTask |
+				aTask := sequence at: index.
+				index := index + 1.
+				aTask value.
+				self processNextTask ]
+
 ]
 
 { #category : 'accessing' }
@@ -90,6 +103,7 @@ GBTaskSequenceManager >> sequence: anObject [
 GBTaskSequenceManager >> syncDo [
 
 	index = 1 ifFalse: [ ^ self ].
-	sequence do: [ :e | e value ].
-	globalThis dispatchEvent: taskFinished.
+	sequence do: [ :e | e value ] separatedBy: inBetweenDo.
+	onFinish value.
+	
 ]

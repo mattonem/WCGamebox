@@ -10,8 +10,7 @@ Class {
 		'timeFactor',
 		'timeoutId',
 		'startedAt',
-		'timeNow',
-		'shouldWait'
+		'timeNow'
 	],
 	#pools : [
 		'WebWorkerGlobals'
@@ -39,8 +38,6 @@ GBClock >> initialize [
 	self requestedTps: 60.
 	timeFactor := 1.
 	timeNow := self _timeNow .
-	shouldWait := true
-	
 ]
 
 { #category : 'as yet unclassified' }
@@ -58,24 +55,22 @@ GBClock >> lastUpdate [
 GBClock >> loop [
 
 	| dt loopStartTime nextUpdateDue |
-	shouldWait ifTrue: [
-		^ globalThis setTimeout: [ self loop ] afterMilliseconds: 10 ].
-	shouldWait := true.
 	loopStartTime := self _timeNow.
-	globalThis clearTimeout: timeoutId.
 	lastPeriod := loopStartTime - lastUpdate.
 	started ifFalse: [ ^ self ].
 	self tick.
 	nextUpdateDue := lastUpdate + requestedPeriodMs.
 	lastUpdate := loopStartTime.
 	dt := nextUpdateDue - self _timeNow.
-
-	(dt < 4 and: [ self randomBoolean ])
+	dt < 4
+		ifTrue: [
+				globalThis scheduler
+					postTask: [ self loop ]
+					priority: { (#priority -> 'background') } ]
 		ifFalse: [
 				timeoutId := globalThis
 					             setTimeout: [ self loop ]
 					             afterMilliseconds: dt ]
-		ifTrue: [ globalThis queueMicrotask: [ self loop ] ]
 ]
 
 { #category : 'as yet unclassified' }
@@ -94,7 +89,6 @@ GBClock >> requestedTps: anInteger [
 GBClock >> start [
 
 	started ifTrue: [ ^ self ].
-	shouldWait := false.
 	started := true.
 	lastUpdate := self _timeNow.
 	startedAt := lastUpdate.
@@ -144,11 +138,4 @@ GBClock >> timeNow [
 GBClock >> tps [
 
 	^ 1000 / lastPeriod
-]
-
-{ #category : 'as yet unclassified' }
-GBClock >> waitUntilIsFinished: anOrchestrator [
-
-	anOrchestrator manager onFinishDo: [ shouldWait := false ].
-	
 ]

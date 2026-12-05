@@ -2,8 +2,7 @@ Class {
 	#name : 'GBImage',
 	#superclass : 'GBDrawable',
 	#instVars : [
-		'img',
-		'svgText'
+		'svgModel'
 	],
 	#pools : [
 		'PjBrowserGlobals'
@@ -15,18 +14,19 @@ Class {
 { #category : 'accessing' }
 GBImage >> drawOn: ctx [
 
-	Canvg fromString: ctx string: svgText
+	svgModel renderOn: ctx
 ]
 
 { #category : 'accessing' }
 GBImage >> initialize [
 
 	super initialize.
-	svgText := self text1.
+	svgModel := Canvg parse: self text1.
+]
 
-	globalThis
-		fetch: 'https://www.svgrepo.com/show/219787/camping-tent.svg'
-		then: [ :response | svgText := response text ]
+{ #category : 'accessing' }
+GBImage >> svg:anObject [
+	svgModel := anObject
 ]
 
 { #category : 'accessing' }
@@ -57,8 +57,8 @@ GBImage >> text1 [
 
 { #category : 'accessing' }
 GBImage >> url: anObject [
+
 	globalThis
 		fetch: anObject
-		then: [ :response | svgText := response text ].
-		
+		then: [ :response | self svg: (Canvg parse: response text) ]
 ]

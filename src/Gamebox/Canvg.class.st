@@ -618,42 +618,6 @@ Canvg >> parse: anSvgString [
 	^ CanvgDocument rootElement: rootElement
 ]
 
-{ #category : 'rendering' }
-Canvg >> renderDocument: aDocument on: aContext [
-
-	context := aContext.
-	styleStack := OrderedCollection new.
-	styleStack add: (Dictionary new
-			 at: 'color' put: 'black';
-			 at: 'fill' put: 'black';
-			 at: 'stroke' put: 'none';
-			 yourself).
-	aDocument rootElement ifNotNil: [ :root | self renderElement: root ].
-	^ self
-]
-
-{ #category : 'private - rendering' }
-Canvg >> renderElement: anElement [
-
-	| name attributes style |
-	name := anElement name.
-	({ 'defs'. 'title'. 'desc'. 'metadata' } includes: name) ifTrue: [ ^ self ].
-	attributes := anElement attributes.
-	style := styleStack last copy.
-	self applyAttributes: attributes toStyle: style.
-	context save.
-	self applyTransform: (attributes at: 'transform' ifAbsent: [ '' ]).
-	name = 'svg' ifTrue: [
-		self
-			applyViewBox: (attributes at: 'viewBox' ifAbsent: [ '' ])
-			attributes: attributes ].
-	self drawElement: name attributes: attributes style: style.
-	styleStack add: style.
-	anElement children do: [ :child | self renderElement: child ].
-	styleStack removeLast.
-	context restore
-]
-
 { #category : 'private - parsing' }
 Canvg >> pathCommandArity: command [
 
@@ -689,6 +653,42 @@ Canvg >> pathTokensFrom: pathData [
 						scanned first ifNotNil: [ tokens add: scanned first ] ]
 					ifFalse: [ index := index + 1 ] ] ].
 	^ tokens asArray
+]
+
+{ #category : 'rendering' }
+Canvg >> renderDocument: aDocument on: aContext [
+
+	context := aContext.
+	styleStack := OrderedCollection new.
+	styleStack add: (Dictionary new
+			 at: 'color' put: 'black';
+			 at: 'fill' put: 'black';
+			 at: 'stroke' put: 'none';
+			 yourself).
+	aDocument rootElement ifNotNil: [ :root | self renderElement: root ].
+	^ self
+]
+
+{ #category : 'private - rendering' }
+Canvg >> renderElement: anElement [
+
+	| name attributes style |
+	name := anElement name.
+	({ 'defs'. 'title'. 'desc'. 'metadata' } includes: name) ifTrue: [ ^ self ].
+	attributes := anElement attributes.
+	style := styleStack last copy.
+	self applyAttributes: attributes toStyle: style.
+	context save.
+	self applyTransform: (attributes at: 'transform' ifAbsent: [ '' ]).
+	name = 'svg' ifTrue: [
+		self
+			applyViewBox: (attributes at: 'viewBox' ifAbsent: [ '' ])
+			attributes: attributes ].
+	self drawElement: name attributes: attributes style: style.
+	styleStack add: style.
+	anElement children do: [ :child | self renderElement: child ].
+	styleStack removeLast.
+	context restore
 ]
 
 { #category : 'private - parsing' }

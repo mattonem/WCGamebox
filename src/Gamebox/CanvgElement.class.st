@@ -31,6 +31,12 @@ CanvgElement >> attributes [
 	^ attributes
 ]
 
+{ #category : 'private' }
+CanvgElement >> attributes: aDictionary [
+
+	attributes := aDictionary copy
+]
+
 { #category : 'accessing' }
 CanvgElement >> children [
 
@@ -49,12 +55,6 @@ CanvgElement >> initialize [
 CanvgElement >> name [
 
 	^ name
-]
-
-{ #category : 'private' }
-CanvgElement >> attributes: aDictionary [
-
-	attributes := aDictionary copy
 ]
 
 { #category : 'private' }

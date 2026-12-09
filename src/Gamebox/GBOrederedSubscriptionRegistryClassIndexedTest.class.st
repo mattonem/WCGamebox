@@ -6,9 +6,9 @@ Class {
 		'registry',
 		'log'
 	],
-	#category : 'Gamebox-Tests-Subscription',
-	#package : 'Gamebox-Tests',
-	#tag : 'Subscription'
+	#category : 'Gamebox-Tests',
+	#package : 'Gamebox',
+	#tag : 'Tests'
 }
 
 { #category : 'running' }
@@ -26,7 +26,7 @@ GBOrederedSubscriptionRegistryClassIndexedTest >> testAnnouncementSet [
 
 	| sub |
 	sub := Object new.
-	announcer
+	announcer 
 		when: GBTestAnnouncementA , GBTestAnnouncementB
 		do: [ :ann | log add: ann class ]
 		for: sub.
@@ -128,7 +128,7 @@ GBOrederedSubscriptionRegistryClassIndexedTest >> testDeliveryPreservesRegistrat
 { #category : 'tests' }
 GBOrederedSubscriptionRegistryClassIndexedTest >> testInheritanceDispatch [
 
-	| subParent subChild subUnrelated |
+	| subParent subChild subUnrelated | 
 	subParent := Object new.
 	subChild := Object new.
 	subUnrelated := Object new.

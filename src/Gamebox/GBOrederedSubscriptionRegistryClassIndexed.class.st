@@ -49,6 +49,15 @@ GBOrederedSubscriptionRegistryClassIndexed >> bringLast: subscriber [
 					addLast: sub ] ] ]
 ]
 
+{ #category : 'removing' }
+GBOrederedSubscriptionRegistryClassIndexed >> deliver: anAnnouncement [
+
+	| interestedSubscriptions |
+	interestedSubscriptions := self subscriptionsHandling: anAnnouncement.
+	interestedSubscriptions isEmpty ifTrue: [ ^ self ].
+	self deliver: anAnnouncement to: interestedSubscriptions
+]
+
 { #category : 'private' }
 GBOrederedSubscriptionRegistryClassIndexed >> deliver: anAnnouncement to: subs [
 

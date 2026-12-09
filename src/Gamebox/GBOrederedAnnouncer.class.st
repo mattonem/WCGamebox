@@ -19,5 +19,5 @@ GBOrederedAnnouncer >> bringLast: subscriber [
 { #category : 'initialization' }
 GBOrederedAnnouncer >> initialize [
 	super initialize.
-	registry := GBOrederedSubscriptionRegistry new
+	registry := GBOrederedSubscriptionRegistryClassIndexed new
 ]

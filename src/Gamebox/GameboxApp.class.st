@@ -158,6 +158,4 @@ GameboxApp >> start [
 						 timeFactor:
 							 (document getElementById: #timeFactor) value asInteger / 100;
 						 yourself) ].
-	(self componentNamed: #plotter) onMouseMoveDo: [ :event |  ].
-	(self componentNamed: #plotter) onMouseClickDo: [ :event |  ]
 ]

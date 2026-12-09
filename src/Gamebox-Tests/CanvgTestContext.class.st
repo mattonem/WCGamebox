@@ -10,15 +10,15 @@ Class {
 }
 
 { #category : 'accessing' }
-CanvgTestContext >> calls [
-
-	^ calls
-]
-
-{ #category : 'accessing' }
 CanvgTestContext >> argumentsFor: aSelector [
 
 	^ argumentsBySelector at: aSelector ifAbsent: [ #() ]
+]
+
+{ #category : 'accessing' }
+CanvgTestContext >> calls [
+
+	^ calls
 ]
 
 { #category : 'private' }

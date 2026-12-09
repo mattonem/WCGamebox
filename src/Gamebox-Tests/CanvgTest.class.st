@@ -6,6 +6,26 @@ Class {
 }
 
 { #category : 'tests' }
+CanvgTest >> testParseCreatesRenderableSvgModel [
+
+	| document root group rectangle context |
+	document := Canvg
+		            parse:
+			            '<svg viewBox="0 0 20 20"><g fill="#123456"><rect width="10" height="10"/></g></svg>'.
+	root := document rootElement.
+	group := root children first.
+	rectangle := group children first.
+	self assert: root name equals: 'svg'.
+	self assert: rectangle name equals: 'rect'.
+	self assert: (rectangle attributes at: 'width') equals: '10'.
+	self assert: rectangle children isEmpty.
+	context := CanvgTestContext new.
+	document renderOn: context.
+	self assert: (context argumentsFor: #fillStyle:) first first equals: '#123456'.
+	self assert: (context calls includes: #rect:and:to:and:)
+]
+
+{ #category : 'tests' }
 CanvgTest >> testParsesAndDrawsBasicSvgWithoutDomParser [
 
 	| context |
@@ -37,26 +57,6 @@ CanvgTest >> testParsesGroupedSvgWithViewBoxAndSmoothCubicPath [
 ]
 
 { #category : 'tests' }
-CanvgTest >> testParseCreatesRenderableSvgModel [
-
-	| document root group rectangle context |
-	document := Canvg
-		            parse:
-			            '<svg viewBox="0 0 20 20"><g fill="#123456"><rect width="10" height="10"/></g></svg>'.
-	root := document rootElement.
-	group := root children first.
-	rectangle := group children first.
-	self assert: root name equals: 'svg'.
-	self assert: rectangle name equals: 'rect'.
-	self assert: (rectangle attributes at: 'width') equals: '10'.
-	self assert: rectangle children isEmpty.
-	context := CanvgTestContext new.
-	document renderOn: context.
-	self assert: (context argumentsFor: #fillStyle:) first first equals: '#123456'.
-	self assert: (context calls includes: #rect:and:to:and:)
-]
-
-{ #category : 'tests' }
 CanvgTest >> testPathClosingCommandClosesTheCurrentSubpath [
 
 	| context |
@@ -68,6 +68,14 @@ CanvgTest >> testPathClosingCommandClosesTheCurrentSubpath [
 		size
 		equals: 1.
 	self assert: (context calls includes: #fill)
+]
+
+{ #category : 'tests' }
+CanvgTest >> testReadsSignedAndExponentNumbers [
+
+	self
+		assert: (Canvg new numbersIn: '10-20 .5 1e-3') asArray
+		equals: #( 10 -20 0.5 0.001 )
 ]
 
 { #category : 'tests' }
@@ -100,12 +108,4 @@ CanvgTest >> testText1RendersItsDeclaredFillColors [
 	self assert: (fillColors includes: '#00CC96').
 	self assert: (fillColors includes: '#FFD630').
 	self assert: (fillColors includes: '#FFFFFF')
-]
-
-{ #category : 'tests' }
-CanvgTest >> testReadsSignedAndExponentNumbers [
-
-	self
-		assert: (Canvg new numbersIn: '10-20 .5 1e-3') asArray
-		equals: #( 10 -20 0.5 0.001 )
 ]

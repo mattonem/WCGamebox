@@ -115,13 +115,14 @@ GameboxApp class >> workers [
 { #category : 'initialize-release' }
 GameboxApp >> start [
 
-	| ww mouseBuffer mouseArray |
+	| ww inputManager |
 	super start.
 
 	self initializeComponentHolder.
 	ww := WebJobWorker createWorker: GameboxAppWebWorker.
-	mouseBuffer := SharedArrayBuffer new: 64.
-	mouseArray := Int32Array new: mouseBuffer.
+	inputManager := GBInputManager buffer:
+		                (SharedArrayBuffer new: 320 * 4).
+
 	ww announcer
 		when: GBWWReady
 		do: [ :announcement |
@@ -130,13 +131,14 @@ GameboxApp >> start [
 					             transferControlToOffscreen.
 				event := GBWWSetupCanvas new
 					         canvas: offscreen;
-					         mouseBuffer: mouseBuffer;
+					         inputBuffer: inputManager buffer;
 					         yourself.
 
 				job := ww postMessage: event.
 				job callbackBlock: [
 						console log: 'canvas set'.
-						ww postMessage: GBWWStart new ] ]
+						ww postMessage: GBWWStart new.
+						inputManager attachToCanvas: (self componentNamed: #plotter) ] ]
 		for: self.
 	(document getElementById: #start)
 		addEventListener: #click
@@ -156,10 +158,6 @@ GameboxApp >> start [
 						 timeFactor:
 							 (document getElementById: #timeFactor) value asInteger / 100;
 						 yourself) ].
-	(self componentNamed: #plotter) onMouseMoveDo: [ :event |
-			mouseArray
-				at: 1 put: event x;
-				at: 2 put: event y ].
-	(self componentNamed: #plotter) onMouseClickDo: [ :event |
-		mouseArray at: 3 put: 1 ]
+	(self componentNamed: #plotter) onMouseMoveDo: [ :event |  ].
+	(self componentNamed: #plotter) onMouseClickDo: [ :event |  ]
 ]

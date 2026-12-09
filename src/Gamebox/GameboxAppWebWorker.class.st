@@ -244,7 +244,7 @@ GameboxAppWebWorker >> randomColor [
 { #category : 'as yet unclassified' }
 GameboxAppWebWorker >> sceneFactory [
 
-	| orchestrator drawEvent bg mouseBuffer mouseEvent |
+	| orchestrator drawEvent bg inputMnanager mouseEvent |
 	drawEvent := GBDrawFullClearSequenceStartOffscreen new yourself.
 
 	orchestrator := GBOchestrator new
@@ -262,22 +262,23 @@ GameboxAppWebWorker >> sceneFactory [
 		when: GBWWSetupCanvas
 		do: [ :e |
 				drawEvent canvas: e canvas.
-				mouseBuffer := Int32Array new: e mouseBuffer ]
+				inputMnanager := GBInputManager buffer: e inputBuffer ]
 		for: self.
 	node announcer
 		when: GBMouseGlobalMove
-		do: [ :e | e position: (mouseBuffer at: 1) @ (mouseBuffer at: 2) ]
+		do: [ :e | e position: inputMnanager mousePosition ]
 		for: self.
 	node announcer
-		when: GBMouseGlobalMove
+		when: GBUpdate
 		do: [ :e |
-				(mouseBuffer at: 3) = 1 ifTrue: [
-						| ne |
-						ne := GBMouseGlobalClick new position:
-							      (mouseBuffer at: 1) @ (mouseBuffer at: 2).
-						console log: 'click'.
-						node announcer announce: ne.
-						mouseBuffer at: 3 put: 0 ] ]
+				inputMnanager drainEventsDo: [ :type :code |
+						type = 1 ifTrue: [
+								| ne |
+								ne := GBMouseGlobalClick new position:
+									      inputMnanager mousePosition.
+								console log: 'click'.
+								node announcer announce: ne ].
+						"type = 3 ifTrue: [ self handleKeyPressed: code ] "] ]
 		for: self.
 
 	node announcer when: GBWWStart do: [ :e | clock start ] for: self.

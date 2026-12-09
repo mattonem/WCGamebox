@@ -5,7 +5,7 @@ Class {
 	#classTraits : 'WWTranferableAnnouncement classTrait',
 	#instVars : [
 		'canvas',
-		'mouseBuffer'
+		'inputBuffer'
 	],
 	#pools : [
 		'WebWorkerGlobals'
@@ -17,14 +17,14 @@ Class {
 { #category : 'accessing' }
 GBWWSetupCanvas >> buffers [
 	| m |
-	m := mouseBuffer.
-	mouseBuffer := nil.
+	m := inputBuffer.
+	inputBuffer := nil.
 	^ { m }
 ]
 
 { #category : 'accessing' }
 GBWWSetupCanvas >> buffers: anArray [
-	mouseBuffer := anArray first.
+	inputBuffer := anArray first.
 ]
 
 { #category : 'accessing' }
@@ -40,15 +40,15 @@ GBWWSetupCanvas >> canvas: anObject [
 ]
 
 { #category : 'accessing' }
-GBWWSetupCanvas >> mouseBuffer [
+GBWWSetupCanvas >> inputBuffer [
 
-	^ mouseBuffer
+	^ inputBuffer
 ]
 
 { #category : 'accessing' }
-GBWWSetupCanvas >> mouseBuffer: anObject [
+GBWWSetupCanvas >> inputBuffer: anObject [
 
-	mouseBuffer := anObject
+	inputBuffer := anObject
 ]
 
 { #category : 'accessing' }

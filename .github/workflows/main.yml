@@ -47,11 +47,6 @@ jobs:
             > "$RUNNER_TEMP/xdg-open"
           chmod +x "$RUNNER_TEMP/xdg-open"
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
-      - uses: actions/setup-node@v3
-        with:
-          node-version: 20
-          cache: 'npm'
-          cache-dependency-path: '**/package-lock.json'
       - uses: hpi-swa/setup-smalltalkCI@v1
         id: smalltalkci
         

@@ -1,8 +1,8 @@
 "
-A GBOrederedAnnouncerTest is a test class for testing the behavior of GBOrederedAnnouncer
+A GBOrderedAnnouncerTest is a test class for testing the behavior of GBOrderedAnnouncer
 "
 Class {
-	#name : 'GBOrederedAnnouncerTest',
+	#name : 'GBOrderedAnnouncerTest',
 	#superclass : 'TestCase',
 	#category : 'Gamebox-Tests-Subscription',
 	#package : 'Gamebox-Tests',
@@ -10,10 +10,10 @@ Class {
 }
 
 { #category : 'tests' }
-GBOrederedAnnouncerTest >> testOrderRemains [
+GBOrderedAnnouncerTest >> testOrderRemains [
 
 	| ann something |
-	ann := GBOrederedAnnouncer new.
+	ann := GBOrderedAnnouncer new.
 	something := 0.
 	ann when: Announcement do: [ something := 1 ] for: 1.
 	ann when: Announcement do: [ something := 2 ] for: 2.
@@ -22,10 +22,10 @@ GBOrederedAnnouncerTest >> testOrderRemains [
 ]
 
 { #category : 'tests' }
-GBOrederedAnnouncerTest >> testTriggerFirst [
+GBOrderedAnnouncerTest >> testTriggerFirst [
 
 	| ann something |
-	ann := GBOrederedAnnouncer new.
+	ann := GBOrderedAnnouncer new.
 	something := 0.
 	ann when: Announcement do: [ something := 1 ] for: 1.
 	ann when: Announcement do: [ something := 2 ] for: 2.
@@ -35,10 +35,10 @@ GBOrederedAnnouncerTest >> testTriggerFirst [
 ]
 
 { #category : 'tests' }
-GBOrederedAnnouncerTest >> testTriggerLast [
+GBOrderedAnnouncerTest >> testTriggerLast [
 
 	| ann something |
-	ann := GBOrederedAnnouncer new.
+	ann := GBOrderedAnnouncer new.
 	something := 0.
 	ann when: Announcement do: [ something := 1 ] for: 1.
 	ann when: Announcement do: [ something := 2 ] for: 2.

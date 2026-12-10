@@ -1,5 +1,5 @@
 Class {
-	#name : 'GBOrederedSubscriptionRegistryClassIndexedTest',
+	#name : 'GBOrderedSubscriptionRegistryClassIndexedTest',
 	#superclass : 'TestCase',
 	#instVars : [
 		'announcer',
@@ -12,17 +12,17 @@ Class {
 }
 
 { #category : 'running' }
-GBOrederedSubscriptionRegistryClassIndexedTest >> setUp [
+GBOrderedSubscriptionRegistryClassIndexedTest >> setUp [
 
 	super setUp.
-	registry := GBOrederedSubscriptionRegistryClassIndexed new.
+	registry := GBOrderedSubscriptionRegistryClassIndexed new.
 	announcer := Announcer new.
 	announcer instVarNamed: #registry put: registry.
 	log := OrderedCollection new
 ]
 
 { #category : 'tests' }
-GBOrederedSubscriptionRegistryClassIndexedTest >> testAnnouncementSet [
+GBOrderedSubscriptionRegistryClassIndexedTest >> testAnnouncementSet [
 
 	| sub |
 	sub := Object new.
@@ -38,7 +38,7 @@ GBOrederedSubscriptionRegistryClassIndexedTest >> testAnnouncementSet [
 ]
 
 { #category : 'tests' }
-GBOrederedSubscriptionRegistryClassIndexedTest >> testBringFirst [
+GBOrderedSubscriptionRegistryClassIndexedTest >> testBringFirst [
 
 	| sub1 sub2 sub3 |
 	sub1 := Object new.
@@ -56,7 +56,7 @@ GBOrederedSubscriptionRegistryClassIndexedTest >> testBringFirst [
 ]
 
 { #category : 'tests' }
-GBOrederedSubscriptionRegistryClassIndexedTest >> testBringFirstWithMultipleSubscriptionsForSameSubscriber [
+GBOrderedSubscriptionRegistryClassIndexedTest >> testBringFirstWithMultipleSubscriptionsForSameSubscriber [
 
 	| sub1 sub2 |
 	sub1 := Object new.
@@ -76,7 +76,7 @@ GBOrederedSubscriptionRegistryClassIndexedTest >> testBringFirstWithMultipleSubs
 ]
 
 { #category : 'tests' }
-GBOrederedSubscriptionRegistryClassIndexedTest >> testBringLast [
+GBOrderedSubscriptionRegistryClassIndexedTest >> testBringLast [
 
 	| sub1 sub2 sub3 |
 	sub1 := Object new.
@@ -94,7 +94,7 @@ GBOrederedSubscriptionRegistryClassIndexedTest >> testBringLast [
 ]
 
 { #category : 'tests' }
-GBOrederedSubscriptionRegistryClassIndexedTest >> testBringUnknownSubscriberDoesNothing [
+GBOrderedSubscriptionRegistryClassIndexedTest >> testBringUnknownSubscriberDoesNothing [
 
 	| sub1 unknown |
 	sub1 := Object new.
@@ -109,7 +109,7 @@ GBOrederedSubscriptionRegistryClassIndexedTest >> testBringUnknownSubscriberDoes
 ]
 
 { #category : 'tests' }
-GBOrederedSubscriptionRegistryClassIndexedTest >> testDeliveryPreservesRegistrationOrder [
+GBOrderedSubscriptionRegistryClassIndexedTest >> testDeliveryPreservesRegistrationOrder [
 
 	| sub1 sub2 sub3 |
 	sub1 := Object new.
@@ -126,7 +126,7 @@ GBOrederedSubscriptionRegistryClassIndexedTest >> testDeliveryPreservesRegistrat
 ]
 
 { #category : 'tests' }
-GBOrederedSubscriptionRegistryClassIndexedTest >> testInheritanceDispatch [
+GBOrderedSubscriptionRegistryClassIndexedTest >> testInheritanceDispatch [
 
 	| subParent subChild subUnrelated | 
 	subParent := Object new.
@@ -143,7 +143,7 @@ GBOrederedSubscriptionRegistryClassIndexedTest >> testInheritanceDispatch [
 ]
 
 { #category : 'tests' }
-GBOrederedSubscriptionRegistryClassIndexedTest >> testRemoveSubscriberCleansBothIndexes [
+GBOrderedSubscriptionRegistryClassIndexedTest >> testRemoveSubscriberCleansBothIndexes [
 
 	| sub1 sub2 |
 	sub1 := Object new.
@@ -165,7 +165,7 @@ GBOrederedSubscriptionRegistryClassIndexedTest >> testRemoveSubscriberCleansBoth
 ]
 
 { #category : 'tests' }
-GBOrederedSubscriptionRegistryClassIndexedTest >> testRemoveSubscription [
+GBOrderedSubscriptionRegistryClassIndexedTest >> testRemoveSubscription [
 
 	| sub subscription |
 	sub := Object new.
@@ -184,7 +184,7 @@ GBOrederedSubscriptionRegistryClassIndexedTest >> testRemoveSubscription [
 ]
 
 { #category : 'tests' }
-GBOrederedSubscriptionRegistryClassIndexedTest >> testReset [
+GBOrderedSubscriptionRegistryClassIndexedTest >> testReset [
 
 	| sub |
 	sub := Object new.

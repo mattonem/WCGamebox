@@ -84,7 +84,7 @@ GBNode >> initialize [
 
 	super initialize.
 	children := OrderedCollection new.
-	announcer := GBOrederedAnnouncer new.
+	announcer := GBOrderedAnnouncer new.
 	transformations := OrderedCollection new.
 	announcer
 		when: GBTransformationLookup

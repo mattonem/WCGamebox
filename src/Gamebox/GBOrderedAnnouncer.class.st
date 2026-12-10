@@ -1,5 +1,5 @@
 Class {
-	#name : 'GBOrederedAnnouncer',
+	#name : 'GBOrderedAnnouncer',
 	#superclass : 'Announcer',
 	#category : 'Gamebox-Subscription',
 	#package : 'Gamebox',
@@ -7,17 +7,17 @@ Class {
 }
 
 { #category : 'initialization' }
-GBOrederedAnnouncer >> bringFirst: anObject [
+GBOrderedAnnouncer >> bringFirst: anObject [
 	registry bringFirst: anObject
 ]
 
 { #category : 'initialization' }
-GBOrederedAnnouncer >> bringLast: subscriber [
+GBOrderedAnnouncer >> bringLast: subscriber [
 	registry bringLast: subscriber
 ]
 
 { #category : 'initialization' }
-GBOrederedAnnouncer >> initialize [
+GBOrderedAnnouncer >> initialize [
 	super initialize.
-	registry := GBOrederedSubscriptionRegistryClassIndexed new
+	registry := GBOrderedSubscriptionRegistryClassIndexed new
 ]

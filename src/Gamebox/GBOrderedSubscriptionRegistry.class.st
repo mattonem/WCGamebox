@@ -1,5 +1,5 @@
 Class {
-	#name : 'GBOrederedSubscriptionRegistry',
+	#name : 'GBOrderedSubscriptionRegistry',
 	#superclass : 'SubscriptionRegistry',
 	#category : 'Gamebox-Subscription',
 	#package : 'Gamebox',
@@ -7,7 +7,7 @@ Class {
 }
 
 { #category : 'initialization' }
-GBOrederedSubscriptionRegistry >> bringFirst: subscriber [
+GBOrderedSubscriptionRegistry >> bringFirst: subscriber [
 
 	^ self protected: [ | toBeMoved |
 		toBeMoved := subscriptions select: [ :subscription | subscription subscriber == subscriber ].
@@ -18,7 +18,7 @@ GBOrederedSubscriptionRegistry >> bringFirst: subscriber [
 ]
 
 { #category : 'initialization' }
-GBOrederedSubscriptionRegistry >> bringLast: subscriber [
+GBOrderedSubscriptionRegistry >> bringLast: subscriber [
 
 	^ self protected: [ | toBeMoved |
 		toBeMoved := subscriptions select: [ :subscription | subscription subscriber == subscriber ].
@@ -29,19 +29,19 @@ GBOrederedSubscriptionRegistry >> bringLast: subscriber [
 ]
 
 { #category : 'initialization' }
-GBOrederedSubscriptionRegistry >> deliver: anAnnouncement to: subs [
+GBOrderedSubscriptionRegistry >> deliver: anAnnouncement to: subs [
 
 	^ subs do: [ :subscription | subscription deliver: anAnnouncement ]
 ]
 
 { #category : 'private' }
-GBOrederedSubscriptionRegistry >> deliver: anAnnouncement to: subs startingAt: startIndex [
+GBOrderedSubscriptionRegistry >> deliver: anAnnouncement to: subs startingAt: startIndex [
 
 	self shouldNotImplement
 ]
 
 { #category : 'initialization' }
-GBOrederedSubscriptionRegistry >> reset [
+GBOrderedSubscriptionRegistry >> reset [
 	"subscriber -> subscriptions"
 
 	subscriptions := OrderedCollection new

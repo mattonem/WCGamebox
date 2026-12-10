@@ -12,11 +12,17 @@ BaselineOfGamebox >> baseline: spec [
 	spec for: #common do: [
 		spec
 			baseline: 'Camping'
-			with: [ spec repository: 'github://mattonem/WildCamping:master' ].
-		spec
-			baseline: 'PharoJS'
-			with: [ spec repository: 'github://mattonem/PharoJS:deleteFromDict' ].
-
-		spec package: #Gamebox with: [ spec requires: #( Camping PharoJS ) ].
+			with: [spec repository: 'github://mattonem/WildCamping:master'.].
+		spec package: #Gamebox with: [ spec requires: #( Camping ) ].
 		spec package: #'Gamebox-Tests' with: [ spec requires: #( Gamebox ) ] ]
+]
+
+{ #category : 'actions' }
+BaselineOfGamebox >> postLoad [
+
+	Metacello new
+		baseline: 'PharoJS';
+		repository: 'github://mattonem/PharoJS:deleteFromDict';
+		onConflictUseIncoming;
+		load
 ]

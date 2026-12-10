@@ -10,7 +10,7 @@ BaselineOfGamebox >> baseline: spec [
 
 	<baseline>
 	spec for: #common do: [
-		spec postLoadDoIt: #postLoad.
+		spec preLoadDoIt: #preLoad.
 		spec
 			baseline: 'Camping'
 			with: [spec repository: 'github://mattonem/WildCamping:master'.].
@@ -19,11 +19,11 @@ BaselineOfGamebox >> baseline: spec [
 ]
 
 { #category : 'actions' }
-BaselineOfGamebox >> postLoad [
+BaselineOfGamebox >> preLoad [
 
-	Metacello new
+    Metacello new
 		baseline: 'PharoJS';
 		repository: 'github://mattonem/PharoJS:deleteFromDict';
-		onConflictUseIncoming;
+		lock;
 		load
 ]

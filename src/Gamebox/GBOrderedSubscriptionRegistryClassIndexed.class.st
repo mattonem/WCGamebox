@@ -1,9 +1,11 @@
 Class {
-	#name : 'GBOrderedSubscriptionRegistryClassIndexed',
+	#name : 'GBOrederedSubscriptionRegistryClassIndexed',
 	#superclass : 'SubscriptionRegistry',
 	#instVars : [
 		'subscriptionsByClass',
-		'subscriptionsBySubscriber'
+		'subscriptionsBySubscriber',
+		'minOrder',
+		'maxOrder'
 	],
 	#category : 'Gamebox-Subscription',
 	#package : 'Gamebox',
@@ -11,46 +13,54 @@ Class {
 }
 
 { #category : 'adding' }
-GBOrderedSubscriptionRegistryClassIndexed >> add: subscription [
+GBOrederedSubscriptionRegistryClassIndexed >> add: subscription [
 
 	^ self protected: [
+		| entry |
+		maxOrder := maxOrder + 1.
+		entry := maxOrder -> subscription.
 		(subscriptionsByClass
 			at: subscription announcementClass
-			ifAbsentPut: [ OrderedCollection new ]) add: subscription.
+			ifAbsentPut: [ OrderedCollection new ]) add: entry.
 		(subscriptionsBySubscriber
 			at: subscription subscriber
-			ifAbsentPut: [ OrderedCollection new ]) add: subscription.
+			ifAbsentPut: [ OrderedCollection new ]) add: entry.
 		subscription ]
 ]
 
 { #category : 'ordering' }
-GBOrderedSubscriptionRegistryClassIndexed >> bringFirst: subscriber [
+GBOrederedSubscriptionRegistryClassIndexed >> bringFirst: subscriber [
 
 	^ self protected: [
-		| subscriberSubs |
-		subscriberSubs := subscriptionsBySubscriber at: subscriber ifAbsent: [ ^ self ].
-		subscriberSubs do: [ :sub |
-			(subscriptionsByClass at: sub announcementClass ifAbsent: [ nil ]) ifNotNil: [ :classSubs |
-				classSubs
-					remove: sub ifAbsent: [ ];
-					addFirst: sub ] ] ]
+		| subscriberEntries |
+		subscriberEntries := subscriptionsBySubscriber at: subscriber ifAbsent: [ ^ self ].
+		"On parcourt en sens inverse pour conserver l'ordre relatif des souscriptions de ce subscriber"
+		subscriberEntries reverseDo: [ :entry |
+			minOrder := minOrder - 1.
+			entry key: minOrder.
+			(subscriptionsByClass at: entry value announcementClass ifAbsent: [ nil ]) ifNotNil: [ :classEntries |
+				classEntries
+					remove: entry ifAbsent: [ ];
+					addFirst: entry ] ] ]
 ]
 
 { #category : 'ordering' }
-GBOrderedSubscriptionRegistryClassIndexed >> bringLast: subscriber [
+GBOrederedSubscriptionRegistryClassIndexed >> bringLast: subscriber [
 
 	^ self protected: [
-		| subscriberSubs |
-		subscriberSubs := subscriptionsBySubscriber at: subscriber ifAbsent: [ ^ self ].
-		subscriberSubs do: [ :sub |
-			(subscriptionsByClass at: sub announcementClass ifAbsent: [ nil ]) ifNotNil: [ :classSubs |
-				classSubs
-					remove: sub ifAbsent: [ ];
-					addLast: sub ] ] ]
+		| subscriberEntries |
+		subscriberEntries := subscriptionsBySubscriber at: subscriber ifAbsent: [ ^ self ].
+		subscriberEntries do: [ :entry |
+			maxOrder := maxOrder + 1.
+			entry key: maxOrder.
+			(subscriptionsByClass at: entry value announcementClass ifAbsent: [ nil ]) ifNotNil: [ :classEntries |
+				classEntries
+					remove: entry ifAbsent: [ ];
+					addLast: entry ] ] ]
 ]
 
-{ #category : 'removing' }
-GBOrderedSubscriptionRegistryClassIndexed >> deliver: anAnnouncement [
+{ #category : 'announcing' }
+GBOrederedSubscriptionRegistryClassIndexed >> deliver: anAnnouncement [
 
 	| interestedSubscriptions |
 	interestedSubscriptions := self subscriptionsHandling: anAnnouncement.
@@ -59,76 +69,79 @@ GBOrderedSubscriptionRegistryClassIndexed >> deliver: anAnnouncement [
 ]
 
 { #category : 'private' }
-GBOrderedSubscriptionRegistryClassIndexed >> deliver: anAnnouncement to: subs [
+GBOrederedSubscriptionRegistryClassIndexed >> deliver: anAnnouncement to: subs [
 
 	^ subs do: [ :subscription | subscription deliver: anAnnouncement ]
 ]
 
 { #category : 'private' }
-GBOrderedSubscriptionRegistryClassIndexed >> deliver: anAnnouncement to: subs startingAt: startIndex [
+GBOrederedSubscriptionRegistryClassIndexed >> deliver: anAnnouncement to: subs startingAt: startIndex [
 
 	self shouldNotImplement
 ]
 
 { #category : 'testing' }
-GBOrderedSubscriptionRegistryClassIndexed >> isEmpty [
+GBOrederedSubscriptionRegistryClassIndexed >> isEmpty [
 
 	^ subscriptionsByClass isEmpty
 ]
 
 { #category : 'accessing' }
-GBOrderedSubscriptionRegistryClassIndexed >> numberOfSubscriptions [
+GBOrederedSubscriptionRegistryClassIndexed >> numberOfSubscriptions [
 
 	^ self protected: [
-		subscriptionsByClass inject: 0 into: [ :sum :subs | sum + subs size ] ]
+		subscriptionsByClass inject: 0 into: [ :sum :entries | sum + entries size ] ]
 ]
 
 { #category : 'removing' }
-GBOrderedSubscriptionRegistryClassIndexed >> remove: subscription [
+GBOrederedSubscriptionRegistryClassIndexed >> remove: subscription [
 
 	^ self protected: [
-		(subscriptionsByClass at: subscription announcementClass ifAbsent: [ nil ]) ifNotNil: [ :classSubs |
-			classSubs remove: subscription ifAbsent: [ ].
-			classSubs ifEmpty: [ subscriptionsByClass removeKey: subscription announcementClass ifAbsent: [ ] ] ].
-		(subscriptionsBySubscriber at: subscription subscriber ifAbsent: [ nil ]) ifNotNil: [ :subSubs |
-			subSubs remove: subscription ifAbsent: [ ].
-			subSubs ifEmpty: [ subscriptionsBySubscriber removeKey: subscription subscriber ifAbsent: [ ] ] ].
+		(subscriptionsByClass at: subscription announcementClass ifAbsent: [ nil ]) ifNotNil: [ :classEntries |
+			classEntries removeAllSuchThat: [ :entry | entry value == subscription ].
+			classEntries ifEmpty: [ subscriptionsByClass removeKey: subscription announcementClass ifAbsent: [ ] ] ].
+		(subscriptionsBySubscriber at: subscription subscriber ifAbsent: [ nil ]) ifNotNil: [ :subEntries |
+			subEntries removeAllSuchThat: [ :entry | entry value == subscription ].
+			subEntries ifEmpty: [ subscriptionsBySubscriber removeKey: subscription subscriber ifAbsent: [ ] ] ].
 		subscription ]
 ]
 
 { #category : 'removing' }
-GBOrderedSubscriptionRegistryClassIndexed >> removeSubscriber: subscriber [
+GBOrederedSubscriptionRegistryClassIndexed >> removeSubscriber: subscriber [
 
 	^ self protected: [
-		| subscriberSubs |
-		subscriberSubs := subscriptionsBySubscriber removeKey: subscriber ifAbsent: [ ^ self ].
-		subscriberSubs do: [ :sub |
-			(subscriptionsByClass at: sub announcementClass ifAbsent: [ nil ]) ifNotNil: [ :classSubs |
-				classSubs remove: sub ifAbsent: [ ].
-				classSubs ifEmpty: [ subscriptionsByClass removeKey: sub announcementClass ifAbsent: [ ] ] ] ] ]
+		| subscriberEntries |
+		subscriberEntries := subscriptionsBySubscriber removeKey: subscriber ifAbsent: [ ^ self ].
+		subscriberEntries do: [ :entry |
+			(subscriptionsByClass at: entry value announcementClass ifAbsent: [ nil ]) ifNotNil: [ :classEntries |
+				classEntries remove: entry ifAbsent: [ ].
+				classEntries ifEmpty: [ subscriptionsByClass removeKey: entry value announcementClass ifAbsent: [ ] ] ] ] ]
 ]
 
 { #category : 'initialization' }
-GBOrderedSubscriptionRegistryClassIndexed >> reset [
+GBOrederedSubscriptionRegistryClassIndexed >> reset [
 
+	super reset.
 	subscriptionsByClass := IdentityDictionary new.
-	subscriptionsBySubscriber := IdentityDictionary new
+	subscriptionsBySubscriber := IdentityDictionary new.
+	minOrder := 0.
+	maxOrder := 0
 ]
 
 { #category : 'accessing' }
-GBOrderedSubscriptionRegistryClassIndexed >> subscriptionsHandling: anAnnouncement [
+GBOrederedSubscriptionRegistryClassIndexed >> subscriptionsHandling: anAnnouncement [
 
 	^ self protected: [
-		| result currentClass |
-		result := OrderedCollection new.
+		| matchedEntries currentClass |
+		matchedEntries := OrderedCollection new.
 		currentClass := anAnnouncement class.
 		[ currentClass notNil and: [ currentClass includesBehavior: Announcement ] ] whileTrue: [
-			(subscriptionsByClass at: currentClass ifAbsent: [ nil ]) ifNotNil: [ :subs |
-				result addAll: subs ].
+			(subscriptionsByClass at: currentClass ifAbsent: [ nil ]) ifNotNil: [ :entries |
+				matchedEntries addAll: entries ].
 			currentClass := currentClass superclass ].
-		"Prise en charge éventuelle des AnnouncementSet enregistrés comme clé"
-		subscriptionsByClass keysAndValuesDo: [ :key :subs |
+		subscriptionsByClass keysAndValuesDo: [ :key :entries |
 			(key isBehavior not and: [ key handlesAnnouncement: anAnnouncement ]) ifTrue: [
-				result addAll: subs ] ].
-		result ]
+				matchedEntries addAll: entries ] ].
+		matchedEntries sort: [ :a :b | a key < b key ].
+		matchedEntries collect: [ :entry | entry value ] ]
 ]

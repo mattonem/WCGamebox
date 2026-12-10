@@ -160,6 +160,9 @@ GameboxAppWebWorker >> polygonFactory [
 	ref := GBDrawingTranslation new position: 0 @ 0.
 
 	ref2 := (ref scaleRef: 4 @ 4) rotation: 0.
+	(ref2 translation: -15 @ 0) addElement: (GBText new
+			 text: 'click me';
+			 font: '10px serif').
 	ref2
 		addElement: (poly := GBPolygon new
 				         color: self randomColor;
@@ -182,17 +185,15 @@ GameboxAppWebWorker >> polygonFactory [
 				 do: [ :ev | animation speed: -0.5 ]);
 		addElement: (GBScript new
 				 on: GBMouseElementClicked;
-				 do: [ :ev | 
-					 | newShape |
-					 reference addElement: (newShape := self polygonFactory
-								              position:
-									              (-500 to: 500) atRandom
-									              @ (-500 to: 500) atRandom;
-								              yourself).
-					 reference triggerElementFirst: newShape ]).
-	(ref2 translation: -15 @ 0) addElement: (GBText new
-			 text: 'click me';
-			 font: '10px serif').
+				 do: [ :ev |
+						 | newShape |
+						 reference addElement: (newShape := self polygonFactory
+									              position:
+										              (-500 to: 500) atRandom
+										              @ (-500 to: 500) atRandom;
+									              yourself).
+						 reference triggerElementLast: newShape ]).
+
 	^ ref
 ]
 

@@ -13,7 +13,10 @@ BaselineOfGamebox >> baseline: spec [
 		spec
 			baseline: 'Camping'
 			with: [ spec repository: 'github://mattonem/WildCamping:master' ].
+		spec
+			baseline: 'PharoJS'
+			with: [ spec repository: 'github://mattonem/PharoJS:deleteFromDict' ].
 
-		spec package: #Gamebox with: [ spec requires: #( Camping ) ].
+		spec package: #Gamebox with: [ spec requires: #( Camping PharoJS ) ].
 		spec package: #'Gamebox-Tests' with: [ spec requires: #( Gamebox ) ] ]
 ]

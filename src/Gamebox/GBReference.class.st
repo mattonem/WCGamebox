@@ -53,6 +53,7 @@ GBReference >> forwardEvent [
 GBReference >> handleMouseEvent: ev [
 
 	| oldPos |
+	ev position ifNil: [ ^ self ].
 	oldPos := ev position.
 	ev position: (self movePoint: oldPos).
 	announcer announce: ev.

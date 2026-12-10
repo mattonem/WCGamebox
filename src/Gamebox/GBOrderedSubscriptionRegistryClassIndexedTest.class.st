@@ -56,6 +56,28 @@ GBOrderedSubscriptionRegistryClassIndexedTest >> testBringFirst [
 ]
 
 { #category : 'tests' }
+GBOrderedSubscriptionRegistryClassIndexedTest >> testBringFirstAndLastAcrossInheritanceHierarchy [
+
+	| subParent subChild |
+	subParent := Object new.
+	subChild := Object new.
+
+	announcer when: GBTestAnnouncementA do: [ log add: #parent ] for: subParent.
+	announcer when: GBTestSubAnnouncementA do: [ log add: #child ] for: subChild.
+
+	"subChild (abonné à la sous-classe) passe devant subParent (abonné à la super-classe)"
+	registry bringFirst: subChild.
+	announcer announce: GBTestSubAnnouncementA new.
+	self assert: log asArray equals: #( #child #parent ).
+
+	"subChild repasse derrière subParent"
+	log removeAll.
+	registry bringLast: subChild.
+	announcer announce: GBTestSubAnnouncementA new.
+	self assert: log asArray equals: #( #parent #child )
+]
+
+{ #category : 'tests' }
 GBOrderedSubscriptionRegistryClassIndexedTest >> testBringFirstWithMultipleSubscriptionsForSameSubscriber [
 
 	| sub1 sub2 |
@@ -128,18 +150,66 @@ GBOrderedSubscriptionRegistryClassIndexedTest >> testDeliveryPreservesRegistrati
 { #category : 'tests' }
 GBOrderedSubscriptionRegistryClassIndexedTest >> testInheritanceDispatch [
 
-	| subParent subChild subUnrelated | 
+	| subParent subChild subUnrelated |
 	subParent := Object new.
 	subChild := Object new.
 	subUnrelated := Object new.
 
-	announcer when: GBTestAnnouncementA do: [ log add: #parent ] for: subParent.
-	announcer when: GBTestSubAnnouncementA do: [ log add: #child ] for: subChild.
-	announcer when: GBTestAnnouncementB do: [ log add: #unrelated ] for: subUnrelated.
+	announcer
+		when: GBTestSubAnnouncementA
+		do: [ log add: #child ]
+		for: subChild.
+	announcer
+		when: GBTestAnnouncementA
+		do: [ log add: #parent ]
+		for: subParent.
+	announcer
+		when: GBTestAnnouncementB
+		do: [ log add: #unrelated ]
+		for: subUnrelated.
 
 	announcer announce: GBTestSubAnnouncementA new.
 
-	self assert: log asArray equals: #( #child #parent )
+	self assert: log asArray equals: #( #child #parent ).
+
+	registry := GBOrderedSubscriptionRegistryClassIndexed new.
+	announcer := Announcer new.
+	announcer instVarNamed: #registry put: registry.
+	log := OrderedCollection new.
+
+	announcer
+		when: GBTestAnnouncementA
+		do: [ log add: #parent ]
+		for: subParent.
+	announcer
+		when: GBTestSubAnnouncementA
+		do: [ log add: #child ]
+		for: subChild.
+	announcer
+		when: GBTestAnnouncementB
+		do: [ log add: #unrelated ]
+		for: subUnrelated.
+
+	announcer announce: GBTestSubAnnouncementA new.
+
+	self assert: log asArray equals: #( #parent #child )
+]
+
+{ #category : 'tests' }
+GBOrderedSubscriptionRegistryClassIndexedTest >> testInheritanceOrderPreservedAcrossClasses [
+
+	| subChildFirst subParentSecond subChildThird |
+	subChildFirst := Object new.
+	subParentSecond := Object new.
+	subChildThird := Object new.
+
+	announcer when: GBTestSubAnnouncementA do: [ log add: #child1 ] for: subChildFirst.
+	announcer when: GBTestAnnouncementA do: [ log add: #parent2 ] for: subParentSecond.
+	announcer when: GBTestSubAnnouncementA do: [ log add: #child3 ] for: subChildThird.
+
+	announcer announce: GBTestSubAnnouncementA new.
+
+	self assert: log asArray equals: #( #child1 #parent2 #child3 )
 ]
 
 { #category : 'tests' }
@@ -196,61 +266,4 @@ GBOrderedSubscriptionRegistryClassIndexedTest >> testReset [
 	self assert: registry numberOfSubscriptions equals: 0.
 	announcer announce: GBTestAnnouncementA new.
 	self assert: log isEmpty
-]
-
-{ #category : 'tests' }
-GBOrderedSubscriptionRegistryClassIndexedTest >> testInheritanceDispatch [
-
-	| subParent subChild subUnrelated |
-	subParent := Object new.
-	subChild := Object new.
-	subUnrelated := Object new.
-
-	announcer when: GBTestAnnouncementA do: [ log add: #parent ] for: subParent.
-	announcer when: GBTestSubAnnouncementA do: [ log add: #child ] for: subChild.
-	announcer when: GBTestAnnouncementB do: [ log add: #unrelated ] for: subUnrelated.
-
-	announcer announce: GBTestSubAnnouncementA new.
-
-	"L'ordre d'inscription (#parent puis #child) doit être conservé malgré l'héritage"
-	self assert: log asArray equals: #( #parent #child )
-]
-
-{ #category : 'tests' }
-GBOrderedSubscriptionRegistryClassIndexedTest >> testInheritanceOrderPreservedAcrossClasses [
-
-	| subChildFirst subParentSecond subChildThird |
-	subChildFirst := Object new.
-	subParentSecond := Object new.
-	subChildThird := Object new.
-
-	announcer when: GBTestSubAnnouncementA do: [ log add: #child1 ] for: subChildFirst.
-	announcer when: GBTestAnnouncementA do: [ log add: #parent2 ] for: subParentSecond.
-	announcer when: GBTestSubAnnouncementA do: [ log add: #child3 ] for: subChildThird.
-
-	announcer announce: GBTestSubAnnouncementA new.
-
-	self assert: log asArray equals: #( #child1 #parent2 #child3 )
-]
-
-{ #category : 'tests' }
-GBOrderedSubscriptionRegistryClassIndexedTest >> testBringFirstAndLastAcrossInheritanceHierarchy [
-
-	| subParent subChild |
-	subParent := Object new.
-	subChild := Object new.
-
-	announcer when: GBTestAnnouncementA do: [ log add: #parent ] for: subParent.
-	announcer when: GBTestSubAnnouncementA do: [ log add: #child ] for: subChild.
-
-	"subChild (abonné à la sous-classe) passe devant subParent (abonné à la super-classe)"
-	registry bringFirst: subChild.
-	announcer announce: GBTestSubAnnouncementA new.
-	self assert: log asArray equals: #( #child #parent ).
-
-	"subChild repasse derrière subParent"
-	log removeAll.
-	registry bringLast: subChild.
-	announcer announce: GBTestSubAnnouncementA new.
-	self assert: log asArray equals: #( #parent #child )
 ]

@@ -144,3 +144,14 @@ GBOrderedSubscriptionRegistryClassIndexed >> subscriptionsHandling: anAnnounceme
 		matchedEntries sort: [ :a :b | a key < b key ].
 		matchedEntries collect: [ :entry | entry value ] ]
 ]
+
+{ #category : 'removing' }
+GBOrderedSubscriptionRegistryClassIndexed >> subscriptionsOf: aSubscriber do: aBlock [ 
+
+	| subscriberSubscriptions |
+	subscriberSubscriptions := self protected: [
+		(subscriptionsBySubscriber at: aSubscriber ifAbsent: [ ^ self ])
+			collect: [ :entry | entry value ] ].
+	subscriberSubscriptions do: aBlock
+
+]

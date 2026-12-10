@@ -26,15 +26,16 @@ GBLoadingBar >> loadBarFactory [
 
 	| ref |
 	ref := self translation: -55 @ 0.
-	ref addElement: (GBRectangle new
-			 color: '#9F9F9F';
-			 corner: 110 @ 20;
-			 yourself).
 	(ref translation: 5 @ 5) addElement:
 		(progressRect := GBRectangle new
 			                 color: '#CCFF99';
 			                 corner: self progressPx @ 10;
 			                 yourself).
+	ref addElement: (GBRectangle new
+			 color: '#9F9F9F';
+			 corner: 110 @ 20;
+			 yourself).
+
 	^ ref
 ]
 

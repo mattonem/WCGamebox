@@ -277,8 +277,8 @@ GameboxAppWebWorker >> sceneFactory [
 								ne := GBMouseGlobalClick new position:
 									      inputMnanager mousePosition.
 								console log: 'click'.
-								node announcer announce: ne ].
-						"type = 3 ifTrue: [ self handleKeyPressed: code ] "] ]
+								node announcer announce: ne ]
+						"type = 3 ifTrue: [ self handleKeyPressed: code ] " ] ]
 		for: self.
 
 	node announcer when: GBWWStart do: [ :e | clock start ] for: self.
@@ -294,16 +294,21 @@ GameboxAppWebWorker >> sceneFactory [
 	node addElement: clock.
 	node addElement: orchestrator.
 	node addElement: GBDrawSequencer new.
+	node addElement: (bg := self lightBlueBackground).
 	node addElement: (debug := GBDebugger new).
 
-	node addElement: (bg := self lightBlueBackground).
-	node triggerElementFirst: bg.
+
+
 	(node translation: 500 @ 100) addElement: (sceneTitle := GBText new
 			               text: 'scene title';
 			               textAlign: 'center';
 			               font: '80px Arial';
 			               yourself).
+	node addElement: (reference := GBDrawingTranslation new
+			              position: 500 @ 500;
+			              yourself).
 	self startLoadBar.
+	node triggerElementLast: bg.
 	^ node
 ]
 
@@ -343,7 +348,6 @@ GameboxAppWebWorker >> startLoadBar [
 			        max: 2000;
 			        yourself).
 
-
 	(reference translation: 300 @ 0) addElement: self loadbarNextScene.
 	reference
 		addElement: (GBScript new
@@ -358,7 +362,10 @@ GameboxAppWebWorker >> startLoadBar [
 { #category : 'as yet unclassified' }
 GameboxAppWebWorker >> startLogoScene [
 
+
+   console log: reference.
 	reference deleteAllChildren.
+	console log: reference.
 	sceneTitle text: 'SVG'.
 	reference addElement: self logoFactory
 ]

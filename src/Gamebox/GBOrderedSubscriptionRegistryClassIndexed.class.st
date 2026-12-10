@@ -1,5 +1,5 @@
 Class {
-	#name : 'GBOrederedSubscriptionRegistryClassIndexed',
+	#name : 'GBOrderedSubscriptionRegistryClassIndexed',
 	#superclass : 'SubscriptionRegistry',
 	#instVars : [
 		'subscriptionsByClass',
@@ -13,7 +13,7 @@ Class {
 }
 
 { #category : 'adding' }
-GBOrederedSubscriptionRegistryClassIndexed >> add: subscription [
+GBOrderedSubscriptionRegistryClassIndexed >> add: subscription [
 
 	^ self protected: [
 		| entry |
@@ -29,7 +29,7 @@ GBOrederedSubscriptionRegistryClassIndexed >> add: subscription [
 ]
 
 { #category : 'ordering' }
-GBOrederedSubscriptionRegistryClassIndexed >> bringFirst: subscriber [
+GBOrderedSubscriptionRegistryClassIndexed >> bringFirst: subscriber [
 
 	^ self protected: [
 		| subscriberEntries |
@@ -45,7 +45,7 @@ GBOrederedSubscriptionRegistryClassIndexed >> bringFirst: subscriber [
 ]
 
 { #category : 'ordering' }
-GBOrederedSubscriptionRegistryClassIndexed >> bringLast: subscriber [
+GBOrderedSubscriptionRegistryClassIndexed >> bringLast: subscriber [
 
 	^ self protected: [
 		| subscriberEntries |
@@ -60,7 +60,7 @@ GBOrederedSubscriptionRegistryClassIndexed >> bringLast: subscriber [
 ]
 
 { #category : 'announcing' }
-GBOrederedSubscriptionRegistryClassIndexed >> deliver: anAnnouncement [
+GBOrderedSubscriptionRegistryClassIndexed >> deliver: anAnnouncement [
 
 	| interestedSubscriptions |
 	interestedSubscriptions := self subscriptionsHandling: anAnnouncement.
@@ -69,32 +69,32 @@ GBOrederedSubscriptionRegistryClassIndexed >> deliver: anAnnouncement [
 ]
 
 { #category : 'private' }
-GBOrederedSubscriptionRegistryClassIndexed >> deliver: anAnnouncement to: subs [
+GBOrderedSubscriptionRegistryClassIndexed >> deliver: anAnnouncement to: subs [
 
 	^ subs do: [ :subscription | subscription deliver: anAnnouncement ]
 ]
 
 { #category : 'private' }
-GBOrederedSubscriptionRegistryClassIndexed >> deliver: anAnnouncement to: subs startingAt: startIndex [
+GBOrderedSubscriptionRegistryClassIndexed >> deliver: anAnnouncement to: subs startingAt: startIndex [
 
 	self shouldNotImplement
 ]
 
 { #category : 'testing' }
-GBOrederedSubscriptionRegistryClassIndexed >> isEmpty [
+GBOrderedSubscriptionRegistryClassIndexed >> isEmpty [
 
 	^ subscriptionsByClass isEmpty
 ]
 
 { #category : 'accessing' }
-GBOrederedSubscriptionRegistryClassIndexed >> numberOfSubscriptions [
+GBOrderedSubscriptionRegistryClassIndexed >> numberOfSubscriptions [
 
 	^ self protected: [
 		subscriptionsByClass inject: 0 into: [ :sum :entries | sum + entries size ] ]
 ]
 
 { #category : 'removing' }
-GBOrederedSubscriptionRegistryClassIndexed >> remove: subscription [
+GBOrderedSubscriptionRegistryClassIndexed >> remove: subscription [
 
 	^ self protected: [
 		(subscriptionsByClass at: subscription announcementClass ifAbsent: [ nil ]) ifNotNil: [ :classEntries |
@@ -107,7 +107,7 @@ GBOrederedSubscriptionRegistryClassIndexed >> remove: subscription [
 ]
 
 { #category : 'removing' }
-GBOrederedSubscriptionRegistryClassIndexed >> removeSubscriber: subscriber [
+GBOrderedSubscriptionRegistryClassIndexed >> removeSubscriber: subscriber [
 
 	^ self protected: [
 		| subscriberEntries |
@@ -119,7 +119,7 @@ GBOrederedSubscriptionRegistryClassIndexed >> removeSubscriber: subscriber [
 ]
 
 { #category : 'initialization' }
-GBOrederedSubscriptionRegistryClassIndexed >> reset [
+GBOrderedSubscriptionRegistryClassIndexed >> reset [
 
 	subscriptionsByClass := IdentityDictionary new.
 	subscriptionsBySubscriber := IdentityDictionary new.

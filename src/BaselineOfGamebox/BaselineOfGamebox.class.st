@@ -10,6 +10,7 @@ BaselineOfGamebox >> baseline: spec [
 
 	<baseline>
 	spec for: #common do: [
+		spec postLoadDoIt: #postLoad.
 		spec
 			baseline: 'Camping'
 			with: [spec repository: 'github://mattonem/WildCamping:master'.].

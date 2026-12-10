@@ -128,7 +128,7 @@ GBOrederedSubscriptionRegistryClassIndexed >> reset [
 ]
 
 { #category : 'accessing' }
-GBOrederedSubscriptionRegistryClassIndexed >> subscriptionsHandling: anAnnouncement [
+GBOrderedSubscriptionRegistryClassIndexed >> subscriptionsHandling: anAnnouncement [
 
 	^ self protected: [
 		| matchedEntries currentClass |

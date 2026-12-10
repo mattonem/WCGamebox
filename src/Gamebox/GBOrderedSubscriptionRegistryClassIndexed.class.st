@@ -121,7 +121,6 @@ GBOrederedSubscriptionRegistryClassIndexed >> removeSubscriber: subscriber [
 { #category : 'initialization' }
 GBOrederedSubscriptionRegistryClassIndexed >> reset [
 
-	super reset.
 	subscriptionsByClass := IdentityDictionary new.
 	subscriptionsBySubscriber := IdentityDictionary new.
 	minOrder := 0.

@@ -5,7 +5,8 @@ Class {
 	#name : 'GBNodeTest',
 	#superclass : 'TestCase',
 	#category : 'Gamebox-Tests',
-	#package : 'Gamebox-Tests'
+	#package : 'Gamebox-Tests',
+	#tag : 'Core'
 }
 
 { #category : 'tests' }

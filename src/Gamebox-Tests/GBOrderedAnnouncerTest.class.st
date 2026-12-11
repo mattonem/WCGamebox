@@ -4,9 +4,9 @@ A GBOrderedAnnouncerTest is a test class for testing the behavior of GBOrderedAn
 Class {
 	#name : 'GBOrderedAnnouncerTest',
 	#superclass : 'TestCase',
-	#category : 'Gamebox-Tests-Subscription',
+	#category : 'Gamebox-Tests',
 	#package : 'Gamebox-Tests',
-	#tag : 'Subscription'
+	#tag : 'Subscriptions'
 }
 
 { #category : 'tests' }

@@ -2,7 +2,8 @@ Class {
 	#name : 'CanvgTest',
 	#superclass : 'TestCase',
 	#category : 'Gamebox-Tests',
-	#package : 'Gamebox-Tests'
+	#package : 'Gamebox-Tests',
+	#tag : 'Rendering'
 }
 
 { #category : 'tests' }

@@ -6,7 +6,8 @@ Class {
 		'argumentsBySelector'
 	],
 	#category : 'Gamebox-Tests',
-	#package : 'Gamebox-Tests'
+	#package : 'Gamebox-Tests',
+	#tag : 'Support'
 }
 
 { #category : 'accessing' }

@@ -6,7 +6,8 @@ Class {
 		'manager'
 	],
 	#category : 'Gamebox-Tests',
-	#package : 'Gamebox-Tests'
+	#package : 'Gamebox-Tests',
+	#tag : 'Input'
 }
 
 { #category : 'helpers' }

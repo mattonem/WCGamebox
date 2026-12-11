@@ -13,7 +13,13 @@ SmalltalkCISpec {
     #failOnZeroTests : false,
     #categories : [ 'Gamebox-Tests' ],
     #coverage : {
-      #packages : [ 'Gamebox' ]
+      #packages : [
+        'Gamebox-Core',
+        'Gamebox-Rendering',
+        'Gamebox-Input',
+        'Gamebox-Collision',
+        'Gamebox-Web'
+      ]
     }
   }
 }

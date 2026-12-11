@@ -5,7 +5,8 @@ Class {
 	#name : 'GBTCircleTest',
 	#superclass : 'TestCase',
 	#category : 'Gamebox-Tests',
-	#package : 'Gamebox-Tests'
+	#package : 'Gamebox-Tests',
+	#tag : 'Input'
 }
 
 { #category : 'tests' }

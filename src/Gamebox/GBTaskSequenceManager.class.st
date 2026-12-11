@@ -83,6 +83,7 @@ GBTaskSequenceManager >> processNextTask [
 				aTask := sequence at: index.
 				index := index + 1.
 				aTask value.
+				inBetweenDo value.
 				self processNextTask ]
 
 ]

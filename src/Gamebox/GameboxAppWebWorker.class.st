@@ -247,10 +247,10 @@ GameboxAppWebWorker >> sceneFactory [
 
 	| orchestrator drawEvent bg inputMnanager mouseEvent |
 	drawEvent := GBDrawFullClearSequenceStartOffscreen new yourself.
+	mouseEvent := GBMouseGlobalMove new.
 
 	orchestrator := GBOchestrator new
 		                sequence: {
-				                (mouseEvent := GBMouseGlobalMove new).
 				                GBCalculate new.
 				                GBUpdate new.
 				                drawEvent };
@@ -266,20 +266,22 @@ GameboxAppWebWorker >> sceneFactory [
 				inputMnanager := GBInputManager buffer: e inputBuffer ]
 		for: self.
 	node announcer
-		when: GBMouseGlobalMove
-		do: [ :e | e position: inputMnanager mousePosition ]
+		when: GBUpdate
+		do: [ :e |
+				inputMnanager mousePosition = mouseEvent position ifFalse: [
+						mouseEvent position: inputMnanager mousePosition.
+						node announcer announce: mouseEvent ] ]
 		for: self.
 	node announcer
 		when: GBUpdate
 		do: [ :e |
 				inputMnanager drainEventsDo: [ :type :code |
-						type = 1 ifTrue: [
+						type = 1 ifTrue: [ "type = 3 ifTrue: [ self handleKeyPressed: code ] "
 								| ne |
 								ne := GBMouseGlobalClick new position:
 									      inputMnanager mousePosition.
 								console log: 'click'.
-								node announcer announce: ne ]
-						"type = 3 ifTrue: [ self handleKeyPressed: code ] " ] ]
+								node announcer announce: ne ] ] ]
 		for: self.
 
 	node announcer when: GBWWStart do: [ :e | clock start ] for: self.

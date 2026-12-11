@@ -8,7 +8,6 @@ Class {
 		'requestedPeriodMs',
 		'lastPeriod',
 		'timeFactor',
-		'timeoutId',
 		'startedAt',
 		'timeNow'
 	],
@@ -69,15 +68,9 @@ GBClock >> loop [
 					postTask: [ self loop ]
 					priority: { (#priority -> 'background') } ]
 		ifFalse: [
-				timeoutId := globalThis
-					             setTimeout: [ self loop ]
-					             afterMilliseconds: dt ]
-]
-
-{ #category : 'as yet unclassified' }
-GBClock >> randomBoolean [
-	<javascript: 'return Math.random() > 0.1'>
-	^ (1 to: 10) atRandom = 1
+				globalThis
+					setTimeout: [ self loop ]
+					afterMilliseconds: dt ]
 ]
 
 { #category : 'as yet unclassified' }

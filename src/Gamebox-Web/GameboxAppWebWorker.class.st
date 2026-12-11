@@ -16,15 +16,6 @@ Class {
 	#tag : 'Workers'
 }
 
-{ #category : 'initialize-release' }
-GameboxAppWebWorker >> addShapeTo: aScene [
-
-	| el | 
-	aScene addElement: (el := self polygonFactory position:
-			       (0 to: 1000) atRandom @ (0 to: 1000) atRandom).
-	aScene triggerElementLast: debug
-]
-
 { #category : 'as yet unclassified' }
 GameboxAppWebWorker >> lightBlueBackground [
 

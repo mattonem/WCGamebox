@@ -7,7 +7,7 @@ Class {
 		'minOrder',
 		'maxOrder'
 	],
-	#category : 'Gamebox-Core',
+	#category : 'Gamebox-Core-Subscriptions',
 	#package : 'Gamebox-Core',
 	#tag : 'Subscriptions'
 }

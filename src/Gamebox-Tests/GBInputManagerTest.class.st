@@ -5,7 +5,7 @@ Class {
 		'buffer',
 		'manager'
 	],
-	#category : 'Gamebox-Tests',
+	#category : 'Gamebox-Tests-Input',
 	#package : 'Gamebox-Tests',
 	#tag : 'Input'
 }

@@ -5,7 +5,7 @@ Class {
 		'duration',
 		'clock'
 	],
-	#category : 'Gamebox-Core',
+	#category : 'Gamebox-Core-Announcements',
 	#package : 'Gamebox-Core',
 	#tag : 'Announcements'
 }

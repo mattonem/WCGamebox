@@ -4,7 +4,7 @@ Class {
 	#pools : [
 		'PjDomGlobals'
 	],
-	#category : 'Gamebox-Core',
+	#category : 'Gamebox-Core-References',
 	#package : 'Gamebox-Core',
 	#tag : 'References'
 }

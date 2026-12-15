@@ -5,7 +5,7 @@ Class {
 		'event',
 		'block'
 	],
-	#category : 'Gamebox-Core',
+	#category : 'Gamebox-Core-Scripting',
 	#package : 'Gamebox-Core',
 	#tag : 'Scripting'
 }

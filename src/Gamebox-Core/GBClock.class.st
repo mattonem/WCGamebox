@@ -14,7 +14,7 @@ Class {
 	#pools : [
 		'WebWorkerGlobals'
 	],
-	#category : 'Gamebox-Core',
+	#category : 'Gamebox-Core-Scheduling',
 	#package : 'Gamebox-Core',
 	#tag : 'Scheduling'
 }

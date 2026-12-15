@@ -1,7 +1,7 @@
 Class {
 	#name : 'GBAnnouncementDown',
 	#superclass : 'Announcement',
-	#category : 'Gamebox-Core',
+	#category : 'Gamebox-Core-Announcements',
 	#package : 'Gamebox-Core',
 	#tag : 'Announcements'
 }

@@ -6,7 +6,7 @@ Class {
 		'registry',
 		'log'
 	],
-	#category : 'Gamebox-Tests',
+	#category : 'Gamebox-Tests-Subscriptions',
 	#package : 'Gamebox-Tests',
 	#tag : 'Subscriptions'
 }

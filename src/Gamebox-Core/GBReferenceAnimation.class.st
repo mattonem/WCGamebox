@@ -6,7 +6,7 @@ Class {
 		'nextAngle',
 		'nextScale'
 	],
-	#category : 'Gamebox-Core',
+	#category : 'Gamebox-Core-Animation',
 	#package : 'Gamebox-Core',
 	#tag : 'Animation'
 }

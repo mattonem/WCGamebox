@@ -5,7 +5,7 @@ Class {
 		'duration',
 		'clock'
 	],
-	#category : 'Gamebox-Core',
+	#category : 'Gamebox-Core-Announcements',
 	#package : 'Gamebox-Core',
 	#tag : 'Announcements'
 }
@@ -19,6 +19,11 @@ GBCalculate >> clock [
 { #category : 'as yet unclassified' }
 GBCalculate >> duration [ 
 ^ duration
+]
+
+{ #category : 'as yet unclassified' }
+GBCalculate >> duration: aDuration [
+ duration := aDuration
 ]
 
 { #category : 'as yet unclassified' }

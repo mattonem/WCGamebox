@@ -4,7 +4,7 @@ Class {
 	#instVars : [
 		'context'
 	],
-	#category : 'Gamebox-Core',
+	#category : 'Gamebox-Core-Announcements',
 	#package : 'Gamebox-Core',
 	#tag : 'Announcements'
 }

@@ -9,7 +9,7 @@ Class {
 	#pools : [
 		'PjDomGlobals'
 	],
-	#category : 'Gamebox-Core',
+	#category : 'Gamebox-Core-Scheduling',
 	#package : 'Gamebox-Core',
 	#tag : 'Scheduling'
 }

@@ -5,7 +5,7 @@ Class {
 		'points',
 		'caller'
 	],
-	#category : 'Gamebox-Core',
+	#category : 'Gamebox-Core-Announcements',
 	#package : 'Gamebox-Core',
 	#tag : 'Announcements'
 }

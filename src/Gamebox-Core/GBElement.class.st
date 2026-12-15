@@ -4,7 +4,7 @@ Class {
 	#instVars : [
 		'name'
 	],
-	#category : 'Gamebox-Core',
+	#category : 'Gamebox-Core-Model',
 	#package : 'Gamebox-Core',
 	#tag : 'Model'
 }

@@ -4,7 +4,7 @@ A GBTCircleTest is a test class for testing the behavior of GBTCircle
 Class {
 	#name : 'GBTCircleTest',
 	#superclass : 'TestCase',
-	#category : 'Gamebox-Tests',
+	#category : 'Gamebox-Tests-Input',
 	#package : 'Gamebox-Tests',
 	#tag : 'Input'
 }

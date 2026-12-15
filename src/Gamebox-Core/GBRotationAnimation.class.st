@@ -7,7 +7,7 @@ Class {
 	#pools : [
 		'PjBrowserGlobals'
 	],
-	#category : 'Gamebox-Core',
+	#category : 'Gamebox-Core-Animation',
 	#package : 'Gamebox-Core',
 	#tag : 'Animation'
 }

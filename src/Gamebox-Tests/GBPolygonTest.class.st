@@ -4,7 +4,7 @@ A GBPolygonTest is a test class for testing the behavior of GBPolygon
 Class {
 	#name : 'GBPolygonTest',
 	#superclass : 'TestCase',
-	#category : 'Gamebox-Tests',
+	#category : 'Gamebox-Tests-Rendering',
 	#package : 'Gamebox-Tests',
 	#tag : 'Rendering'
 }

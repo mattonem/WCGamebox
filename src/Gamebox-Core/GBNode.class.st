@@ -6,7 +6,7 @@ Class {
 		'announcer',
 		'transformations'
 	],
-	#category : 'Gamebox-Core',
+	#category : 'Gamebox-Core-Model',
 	#package : 'Gamebox-Core',
 	#tag : 'Model'
 }

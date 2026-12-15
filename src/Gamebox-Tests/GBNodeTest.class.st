@@ -4,7 +4,7 @@ A GBNodeTest is a test class for testing the behavior of GBNode
 Class {
 	#name : 'GBNodeTest',
 	#superclass : 'TestCase',
-	#category : 'Gamebox-Tests',
+	#category : 'Gamebox-Tests-Core',
 	#package : 'Gamebox-Tests',
 	#tag : 'Core'
 }

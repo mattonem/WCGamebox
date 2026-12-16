@@ -6,7 +6,7 @@ Class {
 		'attributes',
 		'children'
 	],
-	#category : 'Gamebox-Rendering',
+	#category : 'Gamebox-Rendering-SVG',
 	#package : 'Gamebox-Rendering',
 	#tag : 'SVG'
 }

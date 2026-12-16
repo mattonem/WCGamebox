@@ -9,7 +9,7 @@ Class {
 	#pools : [
 		'PjDomGlobals'
 	],
-	#category : 'Gamebox-Rendering',
+	#category : 'Gamebox-Rendering-Geometry',
 	#package : 'Gamebox-Rendering',
 	#tag : 'Geometry'
 }

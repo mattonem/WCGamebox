@@ -6,7 +6,7 @@ Class {
 		'font',
 		'textAlign'
 	],
-	#category : 'Gamebox-Rendering',
+	#category : 'Gamebox-Rendering-Media',
 	#package : 'Gamebox-Rendering',
 	#tag : 'Media'
 }

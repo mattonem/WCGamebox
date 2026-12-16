@@ -7,7 +7,7 @@ Class {
 		'progress',
 		'progressRect'
 	],
-	#category : 'Gamebox-Rendering',
+	#category : 'Gamebox-Rendering-Widgets',
 	#package : 'Gamebox-Rendering',
 	#tag : 'Widgets'
 }

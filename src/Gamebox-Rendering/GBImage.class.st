@@ -7,7 +7,7 @@ Class {
 	#pools : [
 		'PjBrowserGlobals'
 	],
-	#category : 'Gamebox-Rendering',
+	#category : 'Gamebox-Rendering-Media',
 	#package : 'Gamebox-Rendering',
 	#tag : 'Media'
 }

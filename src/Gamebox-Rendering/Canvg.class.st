@@ -7,7 +7,7 @@ Class {
 		'position',
 		'styleStack'
 	],
-	#category : 'Gamebox-Rendering',
+	#category : 'Gamebox-Rendering-SVG',
 	#package : 'Gamebox-Rendering',
 	#tag : 'SVG'
 }

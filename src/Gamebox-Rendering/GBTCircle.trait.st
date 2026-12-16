@@ -5,7 +5,7 @@ Trait {
 	],
 	#traits : 'GBTGeometry',
 	#classTraits : 'GBTGeometry classTrait',
-	#category : 'Gamebox-Rendering',
+	#category : 'Gamebox-Rendering-Geometry',
 	#package : 'Gamebox-Rendering',
 	#tag : 'Geometry'
 }

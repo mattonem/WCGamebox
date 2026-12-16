@@ -4,7 +4,7 @@ Class {
 	#instVars : [
 		'rootElement'
 	],
-	#category : 'Gamebox-Rendering',
+	#category : 'Gamebox-Rendering-SVG',
 	#package : 'Gamebox-Rendering',
 	#tag : 'SVG'
 }

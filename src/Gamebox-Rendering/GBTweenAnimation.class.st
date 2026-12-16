@@ -11,12 +11,9 @@ Class {
 		'easingBlock',
 		'elapsedTime'
 	],
-	#pools : [
-		'WebWorkerGlobals'
-	],
-	#category : 'Gamebox-Tests-Rendering',
-	#package : 'Gamebox-Tests',
-	#tag : 'Rendering'
+	#category : 'Gamebox-Rendering-Animation',
+	#package : 'Gamebox-Rendering',
+	#tag : 'Animation'
 }
 
 { #category : 'nil' }
@@ -50,12 +47,7 @@ GBTweenAnimation >> onUpdate: aGBCalculate [
 
 	| rawProgress easedProgress currentValue |
 	elapsedTime := elapsedTime + aGBCalculate duration.
-	globalThis console log:'yolo'.
-	globalThis console log: elapsedTime.
-	globalThis console log: duration.
-	
 	rawProgress := (elapsedTime / duration) min: 1.0.
-	globalThis console log: rawProgress.
 	easedProgress := easingBlock value: rawProgress.
 
 	currentValue := fromValue + (toValue - fromValue * easedProgress).

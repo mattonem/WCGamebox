@@ -1,6 +1,6 @@
 Trait {
 	#name : 'GBTGeometry',
-	#category : 'Gamebox-Rendering',
+	#category : 'Gamebox-Rendering-Geometry',
 	#package : 'Gamebox-Rendering',
 	#tag : 'Geometry'
 }

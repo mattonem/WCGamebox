@@ -14,7 +14,7 @@ Class {
 	#pools : [
 		'WebWorkerGlobals'
 	],
-	#category : 'Gamebox-Rendering',
+	#category : 'Gamebox-Rendering-Debugging',
 	#package : 'Gamebox-Rendering',
 	#tag : 'Debugging'
 }

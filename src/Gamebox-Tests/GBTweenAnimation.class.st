@@ -1,5 +1,5 @@
 Class {
-	#name : 'GBAnimation',
+	#name : 'GBTweenAnimation',
 	#superclass : 'GBElement',
 	#instVars : [
 		'parent',
@@ -11,30 +11,33 @@ Class {
 		'easingBlock',
 		'elapsedTime'
 	],
+	#pools : [
+		'WebWorkerGlobals'
+	],
 	#category : 'Gamebox-Tests-Rendering',
 	#package : 'Gamebox-Tests',
 	#tag : 'Rendering'
 }
 
-{ #category : 'as yet unclassified' }
-GBAnimation >> addedTo: aNode [
+{ #category : 'nil' }
+GBTweenAnimation >> addedTo: aNode [
 
 	super addedTo: aNode.
 	parent := aNode
 ]
 
 { #category : 'as yet unclassified' }
-GBAnimation >> duration: aNumber [ 
+GBTweenAnimation >> duration: aNumber [ 
 	duration := aNumber
 ]
 
 { #category : 'as yet unclassified' }
-GBAnimation >> easing: aFullBlockClosure [ 
+GBTweenAnimation >> easing: aFullBlockClosure [ 
 	easingBlock := aFullBlockClosure
 ]
 
 { #category : 'as yet unclassified' }
-GBAnimation >> finish [
+GBTweenAnimation >> finish [
 
 	parent announcer announce: (GBAnimationFinished new
 			 animation: self;
@@ -43,36 +46,41 @@ GBAnimation >> finish [
 ]
 
 { #category : 'as yet unclassified' }
-GBAnimation >> onUpdate: aGBCalculate [ 
-	| rawProgress easedProgress currentValue |
+GBTweenAnimation >> onUpdate: aGBCalculate [
 
+	| rawProgress easedProgress currentValue |
 	elapsedTime := elapsedTime + aGBCalculate duration.
-	rawProgress := duration <= 0
-		               ifTrue: [ 1.0 ]
-		               ifFalse: [ (elapsedTime / duration) min: 1.0 max: 0.0 ].
+	globalThis console log:'yolo'.
+	globalThis console log: elapsedTime.
+	globalThis console log: duration.
+	
+	rawProgress := (elapsedTime / duration) min: 1.0.
+	globalThis console log: rawProgress.
 	easedProgress := easingBlock value: rawProgress.
 
-	currentValue := fromValue + ((toValue - fromValue) * easedProgress).
+	currentValue := fromValue + (toValue - fromValue * easedProgress).
+	 
 	applyBlock ifNotNil: [ applyBlock value: currentValue ].
 
 	rawProgress >= 1.0 ifTrue: [ self finish ]
 ]
 
 { #category : 'as yet unclassified' }
-GBAnimation >> play [
+GBTweenAnimation >> play [
 
 	parent announcer announce: (GBAnimationStarted new
 			 animation: self;
 			 yourself).
 	elapsedTime := 0.
+	parent announcer unsubscribe: self.
 	parent announcer
 		when: GBCalculate
-		do: [ self onUpdate: GBCalculate ]
+		do: [ :ev | self onUpdate: ev ]
 		for: self
 ]
 
 { #category : 'as yet unclassified' }
-GBAnimation >> translationFrom: aPoint to: aPoint2 [
+GBTweenAnimation >> translationFrom: aPoint to: aPoint2 [
 
 	fromValue := aPoint.
 	toValue := aPoint2.

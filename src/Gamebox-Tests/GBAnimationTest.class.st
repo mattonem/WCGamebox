@@ -13,7 +13,7 @@ GBAnimationTest >> testTranslationQuadInAndEvents [
 	startedCount := 0.
 	finishedCount := 0.
 
-	anim := GBAnimation new
+	anim := GBTweenAnimation new
 		        translationFrom: 0 @ 0 to: 100 @ 200;
 		        duration: 1.0;
 		        easing: GBEasing quadIn;

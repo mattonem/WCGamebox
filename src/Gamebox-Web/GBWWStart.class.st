@@ -3,7 +3,7 @@ Class {
 	#superclass : 'Announcement',
 	#traits : 'WWTranferableAnnouncement',
 	#classTraits : 'WWTranferableAnnouncement classTrait',
-	#category : 'Gamebox-Web',
+	#category : 'Gamebox-Web-Workers',
 	#package : 'Gamebox-Web',
 	#tag : 'Workers'
 }

@@ -7,7 +7,7 @@ Class {
 		'value',
 		'requestedValue'
 	],
-	#category : 'Gamebox-Web',
+	#category : 'Gamebox-Web-Workers',
 	#package : 'Gamebox-Web',
 	#tag : 'Workers'
 }

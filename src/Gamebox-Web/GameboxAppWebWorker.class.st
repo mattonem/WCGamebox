@@ -11,7 +11,7 @@ Class {
 	#pools : [
 		'WebWorkerGlobals'
 	],
-	#category : 'Gamebox-Web',
+	#category : 'Gamebox-Web-Workers',
 	#package : 'Gamebox-Web',
 	#tag : 'Workers'
 }
@@ -65,10 +65,13 @@ GameboxAppWebWorker >> loadbarNextScene [
 { #category : 'as yet unclassified' }
 GameboxAppWebWorker >> logoFactory [
 
-	| node ref ref2 img |
+	| node ref ref2 img anim |
 	img := GBImage new yourself.
 	"  url: 'https://www.svgrepo.com/show/219787/camping-tent.svg';"
-	node := GBNode new.
+	node := GBDrawingTranslation new
+		        name: 'local';
+		        position: 0 @ 0;
+		        yourself.
 	ref2 := GBDrawingTranslation new
 		        name: 'center';
 		        position: -400 @ -400;
@@ -79,6 +82,11 @@ GameboxAppWebWorker >> logoFactory [
 	ref2 addElement: img.
 	ref addElement: ref2.
 	node addElement: ref.
+	node addElement: (anim := GBTweenAnimation new
+			         translationFrom: 0 @ 0 to: -100 @ -100;
+			         duration: 1000.0;
+			         easing: GBEasing quadOut;
+			         yourself).
 	ref addElement: (GBMouseOverCircle new r: 400).
 	ref addElement: (GBMouseClickCircle new r: 400).
 	ref addElement: (GBScript new
@@ -87,11 +95,47 @@ GameboxAppWebWorker >> logoFactory [
 	ref addElement: (GBScript new
 			 on: GBMouseOverEnded;
 			 do: [ :e | ref scale: 1 @ 1 ]).
+
 	ref addElement: (GBScript new
 			 on: GBMouseElementClicked;
-			 do: [ :e | self startPolygonScene ]).
+			 do: [ :e |
+					 anim
+						 translationFrom: node position
+						 to: (-100 to: 100) atRandom @ (-100 to: 100) atRandom.
+					 anim play ]).
 
 	^ node
+]
+
+{ #category : 'as yet unclassified' }
+GameboxAppWebWorker >> logoNextScene [
+
+	| ref poly |
+	ref := GBDrawingScale new scale: 4 @ 4.
+	ref
+		addElement: (poly := GBPolygon new
+				         color: 'blue';
+				         points: {
+						         (-10 @ -5).
+						         (0 @ -5).
+						         (0 @ -10).
+						         (10 @ 0).
+						         (0 @ 10).
+						         (0 @ 5).
+						         (-10 @ 5) };
+				         yourself);
+		addElement: (GBMouseOverPolygon new points: poly points);
+		addElement: (GBMouseClickPolygon new points: poly points);
+		addElement: (GBScript new
+				 on: GBMouseOverStarted;
+				 do: [ :ev | ref scale: 8 @ 8 ]);
+		addElement: (GBScript new
+				 on: GBMouseOverEnded;
+				 do: [ :ev | ref scale: 4 @ 4 ]);
+		addElement: (GBScript new
+				 on: GBMouseElementClicked;
+				 do: [ :ev | self startPolygonScene ]).
+	^ ref
 ]
 
 { #category : 'as yet unclassified' }
@@ -357,11 +401,14 @@ GameboxAppWebWorker >> startLoadBar [
 { #category : 'as yet unclassified' }
 GameboxAppWebWorker >> startLogoScene [
 
-
-   console log: reference.
 	reference deleteAllChildren.
-	console log: reference.
-	sceneTitle text: 'SVG'.
+	(reference translation: 300 @ 0) addElement: self logoNextScene.
+	(reference translation: 0 @ -350) addElement: (GBText new
+			 text: 'click the image to trigger a random tweening translation';
+			 textAlign: 'center';
+			 font: '30px serif';
+			 yourself).
+	sceneTitle text: 'SVG & Tweening'.
 	reference addElement: self logoFactory
 ]
 

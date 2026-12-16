@@ -8,7 +8,7 @@ Class {
 		'widthStyle',
 		'heightStyle'
 	],
-	#category : 'Gamebox-Web',
+	#category : 'Gamebox-Web-Application',
 	#package : 'Gamebox-Web',
 	#tag : 'Application'
 }

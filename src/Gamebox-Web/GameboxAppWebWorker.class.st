@@ -68,9 +68,9 @@ GameboxAppWebWorker >> logoFactory [
 	| node ref ref2 img anim |
 	img := GBImage new yourself.
 	"  url: 'https://www.svgrepo.com/show/219787/camping-tent.svg';"
-	node := GBDrawingTranslation new
+	node := GBDrawingRotation new
 		        name: 'local';
-		        position: 0 @ 0;
+		        angle: 0;
 		        yourself.
 	ref2 := GBDrawingTranslation new
 		        name: 'center';
@@ -83,7 +83,6 @@ GameboxAppWebWorker >> logoFactory [
 	ref addElement: ref2.
 	node addElement: ref.
 	node addElement: (anim := GBTweenAnimation new
-			         translationFrom: 0 @ 0 to: -100 @ -100;
 			         duration: 1000.0;
 			         easing: GBEasing quadOut;
 			         yourself).
@@ -100,8 +99,8 @@ GameboxAppWebWorker >> logoFactory [
 			 on: GBMouseElementClicked;
 			 do: [ :e |
 					 anim
-						 translationFrom: node position
-						 to: (-100 to: 100) atRandom @ (-100 to: 100) atRandom.
+						 rotation: node angle
+						 to: (-180 to: 180) atRandom degreesToRadians.
 					 anim play ]).
 
 	^ node
@@ -364,59 +363,87 @@ GameboxAppWebWorker >> start [
 GameboxAppWebWorker >> startClip [
 
 	| clip |
-	reference deleteAllChildren.
-	sceneTitle text: 'Clipping'.
-	reference addElement: (clip := GBClipperCircle new
-			         r: 100;
-			         addElement: self octopusFactory).
-	reference announcer
-		when: GBMouseGlobalMove
-		do: [ :e | clip center: e position ]
-		for: clip.
-	(reference translation: 300 @ 0) addElement: self octopusNextScene
+	self startTransition: [
+			sceneTitle text: 'Clipping'.
+			reference addElement: (clip := GBClipperCircle new
+					         r: 100;
+					         addElement: self octopusFactory).
+			reference announcer
+				when: GBMouseGlobalMove
+				do: [ :e | clip center: e position ]
+				for: clip.
+			(reference translation: 300 @ 0) addElement: self octopusNextScene ]
 ]
 
 { #category : 'as yet unclassified' }
 GameboxAppWebWorker >> startLoadBar [
 
-	| bar  |
-	reference deleteAllChildren.
-	sceneTitle text: 'Loading bar'.
-	reference addElement: (bar := GBLoadingBar new
-			        min: 0;
-			        max: 2000;
-			        yourself).
+	| bar |
+	self startTransition: [
+			sceneTitle text: 'Loading bar'.
+			reference addElement: (bar := GBLoadingBar new
+					        min: 0;
+					        max: 2000;
+					        yourself).
 
-	(reference translation: 300 @ 0) addElement: self loadbarNextScene.
-	reference
-		addElement: (GBScript new
-				 on: GBCalculate;
-				 do: [ :ev |
-						 bar progress < 2000 ifTrue: [
-								 bar progress: bar progress + ev duration ] ];
-				 yourself);
-		yourself
+			(reference translation: 300 @ 0) addElement: self loadbarNextScene.
+			reference
+				addElement: (GBScript new
+						 on: GBCalculate;
+						 do: [ :ev |
+								 bar progress < 2000 ifTrue: [
+										 bar progress: bar progress + ev duration ] ];
+						 yourself);
+				yourself ]
 ]
 
 { #category : 'as yet unclassified' }
 GameboxAppWebWorker >> startLogoScene [
 
-	reference deleteAllChildren.
-	(reference translation: 300 @ 0) addElement: self logoNextScene.
-	(reference translation: 0 @ -350) addElement: (GBText new
-			 text: 'click the image to trigger a random tweening translation';
-			 textAlign: 'center';
-			 font: '30px serif';
-			 yourself).
-	sceneTitle text: 'SVG & Tweening'.
-	reference addElement: self logoFactory
+	self startTransition: [
+			(reference translation: 300 @ 0) addElement: self logoNextScene.
+			(reference translation: 0 @ -350) addElement: (GBText new
+					 text: 'click the image to trigger a random tweening rotation';
+					 textAlign: 'center';
+					 font: '30px serif';
+					 yourself).
+			sceneTitle text: 'SVG & Tweening'.
+			reference addElement: self logoFactory ]
 ]
 
 { #category : 'as yet unclassified' }
 GameboxAppWebWorker >> startPolygonScene [
 
-	reference deleteAllChildren.
-	reference addElement: self polygonFactory.
-	sceneTitle text: 'Polygons'.
-	(reference translation: 300 @ 0) addElement: self polygonNextScene
+	self startTransition: [
+			reference addElement: self polygonFactory.
+			sceneTitle text: 'Polygons'.
+			(reference translation: 300 @ 0) addElement: self polygonNextScene ]
+]
+
+{ #category : 'as yet unclassified' }
+GameboxAppWebWorker >> startTransition: aBlock [
+
+	| anim |
+	reference addElement: (anim := GBTweenAnimation new
+			         translationFrom: reference position
+			         to: reference position - (1600 @ 0);
+			         duration: 500.0;
+			         easing: GBEasing quadIn;
+			         yourself).
+	anim play.
+	reference announcer
+		when: GBAnimationFinished
+		do: [
+				reference position: reference position + (3200 @ 0).
+				reference deleteAllChildren.
+				reference addElement: (anim := GBTweenAnimation new
+						         translationFrom: reference position
+						         to: reference position - (1600 @ 0);
+						         duration: 500.0;
+						         easing: GBEasing quadInOut;
+						         yourself).
+				anim play.
+				aBlock value.
+				reference announcer unsubscribe: self ]
+		for: self
 ]

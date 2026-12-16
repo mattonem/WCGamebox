@@ -72,6 +72,14 @@ GBTweenAnimation >> play [
 ]
 
 { #category : 'as yet unclassified' }
+GBTweenAnimation >> rotation: anAngle to: anotherAngle [
+
+	fromValue := anAngle.
+	toValue := anotherAngle.
+	applyBlock := [ :val | parent angle: val ]
+]
+
+{ #category : 'as yet unclassified' }
 GBTweenAnimation >> translationFrom: aPoint to: aPoint2 [
 
 	fromValue := aPoint.

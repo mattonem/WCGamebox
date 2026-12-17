@@ -287,29 +287,6 @@ Canvg >> drawCircle: attributes style: style [
 	self finishShapeWithStyle: style
 ]
 
-{ #category : 'private - parsing' }
-Canvg >> drawElement: name attributes: attributes style: style [
-
-	({ 'defs'. 'title'. 'desc'. 'metadata' } includes: name) ifTrue: [ ^ self ].
-	({ 'g'. 'svg'. 'symbol' } includes: name) ifTrue: [ ^ self ].
-	self beginShapeWithStyle: style.
-	name = 'rect' ifTrue: [ ^ self drawRectangle: attributes style: style ].
-	name = 'circle' ifTrue: [ ^ self drawCircle: attributes style: style ].
-	name = 'ellipse' ifTrue: [ ^ self drawEllipse: attributes style: style ].
-	name = 'line' ifTrue: [ ^ self drawLine: attributes style: style ].
-	name = 'polyline' ifTrue: [
-		^ self drawPoints: (attributes at: 'points' ifAbsent: [ '' ])
-			  closed: false
-			  style: style ].
-	name = 'polygon' ifTrue: [
-		^ self drawPoints: (attributes at: 'points' ifAbsent: [ '' ])
-			  closed: true
-			  style: style ].
-	name = 'path' ifTrue: [
-		^ self drawPathData: (attributes at: 'd' ifAbsent: [ '' ])
-			  style: style ]
-]
-
 { #category : 'private - rendering' }
 Canvg >> drawEllipse: attributes style: style [
 
@@ -606,7 +583,9 @@ Canvg >> parse: anSvgString [
 						ifFalse: [
 							name := self tagNameFrom: tagContents.
 							attributes := self attributesFrom: tagContents.
-							element := CanvgElement name: name attributes: attributes.
+							element := CanvgElement
+								           forName: name
+								           attributes: attributes.
 							elementStack isEmpty
 								ifTrue: [
 									rootElement ifNotNil: [
@@ -673,23 +652,61 @@ Canvg >> renderDocument: aDocument on: aContext [
 { #category : 'private - rendering' }
 Canvg >> renderElement: anElement [
 
-	| name attributes style |
-	name := anElement name.
-	({ 'defs'. 'title'. 'desc'. 'metadata' } includes: name) ifTrue: [ ^ self ].
+	| attributes style |
+	anElement isIgnored ifTrue: [ ^ self ].
 	attributes := anElement attributes.
 	style := styleStack last copy.
 	self applyAttributes: attributes toStyle: style.
 	context save.
 	self applyTransform: (attributes at: 'transform' ifAbsent: [ '' ]).
-	name = 'svg' ifTrue: [
-		self
-			applyViewBox: (attributes at: 'viewBox' ifAbsent: [ '' ])
-			attributes: attributes ].
-	self drawElement: name attributes: attributes style: style.
+	anElement applySpecialAttributesOn: self.
+	anElement drawOn: self style: style.
 	styleStack add: style.
 	anElement children do: [ :child | self renderElement: child ].
 	styleStack removeLast.
 	context restore
+]
+
+{ #category : 'private - rendering' }
+Canvg >> renderCircle: attributes style: style [
+
+	self beginShapeWithStyle: style.
+	self drawCircle: attributes style: style
+]
+
+{ #category : 'private - rendering' }
+Canvg >> renderEllipse: attributes style: style [
+
+	self beginShapeWithStyle: style.
+	self drawEllipse: attributes style: style
+]
+
+{ #category : 'private - rendering' }
+Canvg >> renderLine: attributes style: style [
+
+	self beginShapeWithStyle: style.
+	self drawLine: attributes style: style
+]
+
+{ #category : 'private - rendering' }
+Canvg >> renderPathData: pathData style: style [
+
+	self beginShapeWithStyle: style.
+	self drawPathData: pathData style: style
+]
+
+{ #category : 'private - rendering' }
+Canvg >> renderPoints: pointsString closed: closed style: style [
+
+	self beginShapeWithStyle: style.
+	self drawPoints: pointsString closed: closed style: style
+]
+
+{ #category : 'private - rendering' }
+Canvg >> renderRectangle: attributes style: style [
+
+	self beginShapeWithStyle: style.
+	self drawRectangle: attributes style: style
 ]
 
 { #category : 'private - parsing' }

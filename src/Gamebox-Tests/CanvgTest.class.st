@@ -17,13 +17,36 @@ CanvgTest >> testParseCreatesRenderableSvgModel [
 	group := root children first.
 	rectangle := group children first.
 	self assert: root name equals: 'svg'.
+	self assert: root class equals: CanvgSvgElement.
+	self assert: group class equals: CanvgGroupElement.
 	self assert: rectangle name equals: 'rect'.
+	self assert: rectangle class equals: CanvgRectangleElement.
 	self assert: (rectangle attributes at: 'width') equals: '10'.
 	self assert: rectangle children isEmpty.
 	context := CanvgTestContext new.
 	document renderOn: context.
 	self assert: (context argumentsFor: #fillStyle:) first first equals: '#123456'.
 	self assert: (context calls includes: #rect:and:to:and:)
+]
+
+{ #category : 'tests' }
+CanvgTest >> testParseCreatesTypedElementsForEachSupportedShape [
+
+	| elements |
+	elements := (Canvg
+		            parse:
+			            '<svg><rect/><circle/><ellipse/><line/><polyline/><polygon/><path/></svg>')
+		            rootElement children.
+	self
+		assert: (elements collect: #class) asArray
+		equals: {
+				CanvgRectangleElement.
+				CanvgCircleElement.
+				CanvgEllipseElement.
+				CanvgLineElement.
+				CanvgPolylineElement.
+				CanvgPolygonElement.
+				CanvgPathElement }
 ]
 
 { #category : 'tests' }
